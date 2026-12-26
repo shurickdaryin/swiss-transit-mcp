@@ -53,6 +53,6 @@ Still stuck? [Open an issue](https://github.com/shurickdaryin/swiss-transit-mcp/
 
 - A missing delay means that there is no live information, not that the train is on time.
 - The GA check follows the official list of Alliance SwissPass, but is a guide only. Confirm with the operator when it matters.
-- Ticket prices are normal one-way prices from a beta service and not binding. Supersaver tickets or a day pass can be cheaper, so check before you buy.
+- Ticket prices are one-way prices from a beta service and not binding. Supersaver prices are valid only on the chosen train and can sell out. A day pass can be cheaper still, so check before you buy.
 - **Privacy:** your searches and key go to opentransportdata.swiss and nowhere else. See the [privacy policy](https://github.com/shurickdaryin/swiss-transit-mcp/blob/main/PRIVACY.md).
 - **Licence:** the code is under the MIT licence. Timetable data comes from opentransportdata.swiss under its [terms of use](https://opentransportdata.swiss/en/terms-of-use/).

@@ -895,19 +895,21 @@ ${requests}
 }
 
 // src/fare.ts
-function fareRequest(trips, type) {
+function fareRequest(trips, type, offer = "normal") {
 	const now = (/* @__PURE__ */ new Date()).toISOString();
-	const params = `<Params><FareAuthorityFilter>NOVA-NoDiscount</FareAuthorityFilter><Traveller><Age>${type === "child" ? 10 : 30}</Age><PassengerCategory>Adult</PassengerCategory><EntitlementProducts>${type === "half_fare" ? "<EntitlementProduct><FareAuthorityRef>ch:1:NOVA</FareAuthorityRef><EntitlementProductRef>HTA</EntitlementProductRef><EntitlementProductName>Halbtax-Abonnement</EntitlementProductName></EntitlementProduct>" : ""}</EntitlementProducts></Traveller></Params>`;
+	const card = type === "half_fare" ? "<EntitlementProduct><FareAuthorityRef>ch:1:NOVA</FareAuthorityRef><EntitlementProductRef>HTA</EntitlementProductRef><EntitlementProductName>Halbtax-Abonnement</EntitlementProductName></EntitlementProduct>" : "";
+	const params = `<Params><FareAuthorityFilter>${FILTER[offer]}</FareAuthorityFilter><Traveller><Age>${type === "child" ? 10 : 30}</Age><PassengerCategory>Adult</PassengerCategory><EntitlementProducts>${card}</EntitlementProducts></Traveller></Params>`;
 	return ojpEnvelope(trips.map((trip) => `<OJPFareRequest><siri:RequestTimestamp>${now}</siri:RequestTimestamp><TripFareRequest>${trip}</TripFareRequest>${params}</OJPFareRequest>`).join(""), "de");
 }
 /** Prices by trip ID. Trips without a price are missing. */
-function parseFares(xml) {
+function parseFares(xml, offer = "normal") {
 	const fares = /* @__PURE__ */ new Map();
 	for (const delivery of list(parseXml(xml)?.OJP?.OJPResponse?.ServiceDelivery?.OJPFareDelivery)) for (const result of list(delivery.FareResult)) {
 		const best = {};
 		for (const p of list(result.TripFareResult).flatMap((r) => list(r.FareProduct))) {
 			const price = Number(p.Price);
 			const cls = text(p.FareClass)?.trim();
+			if (String(p.FareProductId) === SUPERSAVER !== (offer === "supersaver")) continue;
 			if (!cls || p.Currency !== "CHF" || !(price > 0)) continue;
 			if (!best[cls] || price < best[cls].price) best[cls] = {
 				price,
@@ -923,50 +925,69 @@ function parseFares(xml) {
 	}
 	return fares;
 }
-/** Adds a price to each trip. A failing fare service must not cost the user the connections. */
-async function addFares(env, trips, xml, type) {
-	const usable = xml.filter((x) => !!x && !!tripId(x));
-	let fares = /* @__PURE__ */ new Map();
-	let problem;
-	if (!usable.length) problem = "Prices could not be requested for these trips.";
-	else try {
-		fares = parseFares(await (await apiFetch("https://api.opentransportdata.swiss/ojpfare/", env.OTD_FARE_KEY || env.OTD_API_KEY, "OJPFare (ticket prices)", {
+/** Asks for the prices of all trips at once. A failing fare service must not cost the user the connections. */
+async function getFares(env, xml, type, offer) {
+	try {
+		return { fares: parseFares(await (await apiFetch("https://api.opentransportdata.swiss/ojpfare/", env.OTD_FARE_KEY || env.OTD_API_KEY, "OJPFare (ticket prices)", {
 			method: "POST",
-			body: fareRequest(usable, type),
+			body: fareRequest(xml, type, offer),
 			headers: { "Content-Type": "application/xml" }
-		})).text());
+		})).text(), offer) };
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
-		if (!/no valid NOVA response|No pricable/i.test(error.message)) problem = error.message;
+		return {
+			fares: /* @__PURE__ */ new Map(),
+			problem: /no valid NOVA response|No pricable/i.test(error.message) ? void 0 : error.message
+		};
 	}
+}
+/** Adds the normal price to each trip, and the supersaver price where the train still has one. */
+async function addFares(env, trips, xml, type) {
+	const usable = xml.filter((x) => !!x && !!tripId(x));
+	if (!usable.length) return {
+		trips,
+		fare_info: { problem: "Prices could not be requested for these trips." }
+	};
+	const [normal, saver] = await Promise.all([getFares(env, usable, type, "normal"), getFares(env, usable, type, "supersaver")]);
+	if (normal.problem) return {
+		trips,
+		fare_info: { problem: normal.problem }
+	};
 	const priced = trips.map((trip, i) => {
 		const { legs, ...rest } = trip;
-		const fare = fares.get(tripId(xml[i] ?? ""));
+		const id = tripId(xml[i] ?? "");
+		const fare = normal.fares.get(id);
 		return {
 			...rest,
-			...problem ? {} : { fare: fare ? completeFare(fare, legs, xml[i]) : "no price available" },
+			fare: fare ? completeFare(fare, saver.fares.get(id), legs, xml[i]) : "no price available",
 			legs
 		};
 	});
 	return {
 		trips: priced,
-		fare_info: problem ? { problem } : {
+		fare_info: {
 			for: LABEL[type],
 			currency: "CHF, one way",
-			note: "Normal ticket price, not binding. Supersaver tickets or a day pass can be cheaper; check in the SBB app before buying." + (priced.some((t) => typeof t.fare === "string") ? " There is usually no price for trips that start or end abroad or have already left." : "")
+			note: "Not binding; check in the SBB app before buying. " + (saver.problem ? "Supersaver prices could not be checked, so cheaper tickets may exist. " : "supersaver is valid only on exactly these trains, and its price can change or sell out; " + (type === "child" ? "where it is missing there may still be one, because the service then often offers a children's day pass instead. " : "where it is missing, none was offered. ")) + "A day pass can be cheaper still, above all for return trips." + (priced.some((t) => typeof t.fare === "string") ? " There is usually no price for trips that start or end abroad or have already left." : "")
 		}
 	};
 }
-function completeFare(fare, legs, xml) {
-	const rides = legs.filter((l) => l.from?.stop);
-	const { first_class, ...rest } = fare;
+function completeFare(fare, saver, legs, xml) {
+	const no1st = legs.filter((l) => l.from?.stop).every((l) => l.mode === "bus" || l.mode === "tram") && !!fare.second_class;
+	const cheaper = (price, than) => price && (!than || price < than) ? price : void 0;
+	const supersaver = prune({
+		second_class: cheaper(saver?.second_class, fare.second_class),
+		first_class: no1st ? void 0 : cheaper(saver?.first_class, fare.first_class)
+	});
 	return prune({
-		...rest,
-		first_class: rides.every((l) => l.mode === "bus" || l.mode === "tram") && fare.second_class ? void 0 : first_class,
+		second_class: fare.second_class,
+		first_class: no1st ? void 0 : fare.first_class,
+		ticket: fare.ticket,
+		supersaver: Object.keys(supersaver).length ? supersaver : void 0,
 		note: /demandAndResponseBus|internationalCoach/.test(xml) ? "Does not include the on-demand bus or long-distance coach." : void 0
 	});
 }
-var FARE_TYPES, LABEL, list, tripId;
+var FARE_TYPES, LABEL, FILTER, SUPERSAVER, list, tripId;
 function init_fare() {
 	return (init_fare = __esmMin((() => {
 		init_http();
@@ -981,6 +1002,12 @@ function init_fare() {
 			half_fare: "one adult with a Half Fare travelcard",
 			child: "one child aged 6 to 15 without a travelcard"
 		};
+		/** Without "NoDiscount" the service gives the cheapest offer of each class: a supersaver if the train has one left, else a normal ticket or a day pass. */
+		FILTER = {
+			normal: "NOVA-NoDiscount",
+			supersaver: "ch:1:NOVA"
+		};
+		SUPERSAVER = "84004";
 		list = (x) => x === void 0 ? [] : Array.isArray(x) ? x : [x];
 		tripId = (xml) => /<Id>([^<]+)<\/Id>/.exec(xml)?.[1] ?? "";
 	})))();
@@ -1154,7 +1181,7 @@ function createServer(env, { icons, cache } = {}) {
 	const server = new McpServer({
 		name: "swiss-transit",
 		title: "Swiss Public Transport",
-		version: "1.2.0",
+		version: "1.3.0",
 		icons
 	}, { instructions: "Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. If an \"interpreted\" place is marked uncertain, or has alternatives, check it is what the user meant before relying on the result." });
 	server.registerTool("find_stops", {
@@ -1200,7 +1227,7 @@ function createServer(env, { icons, cache } = {}) {
 			with_bike: boolean().default(false).describe("Only services that carry bicycles without restrictions"),
 			wheelchair_info: boolean().default(false).describe("Show boarding accessibility per stop, and lift faults"),
 			ga_check: boolean().default(false).describe("Show for each leg whether the Swiss GA travelcard (Generalabonnement) covers it. Set this when the user has a GA or asks about it."),
-			fares: _enum(FARE_TYPES).optional().describe("Show the ticket price of each trip: full (adult), half_fare (adult with a Half Fare travelcard, Halbtax) or child (6 to 15). Set this when the user asks what a trip costs. With a GA use ga_check instead. If it is unknown whether they have a Half Fare card, use full and say so."),
+			fares: _enum(FARE_TYPES).optional().describe("Show the normal ticket price of each trip, and the supersaver price where one is left: full (adult), half_fare (adult with a Half Fare travelcard, Halbtax) or child (6 to 15). Set this when the user asks what a trip costs. For a return trip, plan both directions with their own times and add up the two prices. With a GA use ga_check instead. If it is unknown whether they have a Half Fare card, use full and say so."),
 			intermediate_stops: boolean().default(false),
 			language
 		}

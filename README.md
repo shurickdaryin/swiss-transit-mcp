@@ -74,10 +74,12 @@ It is a guide, not a promise: check with the operator when it matters. Thurbo an
 
 ## Ticket prices
 
-`plan_trip` with `fares: "full"`, `"half_fare"` or `"child"` adds the normal one-way price in CHF for 1st and 2nd class. Good to know:
+`plan_trip` with `fares: "full"`, `"half_fare"` or `"child"` adds the normal one-way price in CHF for 1st and 2nd class,
+and the supersaver price where the train still has one. Good to know:
 
 - The service is a beta on a test system, so prices are not binding. In December 2026 they matched the published prices on every route checked.
-- Supersaver tickets and day passes are left out on purpose: the service cannot tell whether they are still available.
+- Supersaver prices matched sbb.ch on all ten trains compared in December 2026. They are valid only on the chosen train and can change or sell out.
+- Day passes are left out, although one can be cheaper for a return trip.
 - There is usually no price for trips that start or end abroad or have already left. Such trips say `no price available`.
 - The service needs the stops on the way; without them it has no price for most trips.
 

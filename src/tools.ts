@@ -27,7 +27,7 @@ async function answer(run: () => Promise<object>) {
 
 export function createServer(env: Env, { icons, cache }: { icons?: { src: string; mimeType: string; sizes: string[] }[]; cache?: FeedCache } = {}): McpServer {
   const key = env.OTD_API_KEY;
-  const server = new McpServer({ name: 'swiss-transit', title: 'Swiss Public Transport', version: '1.2.0', icons }, {
+  const server = new McpServer({ name: 'swiss-transit', title: 'Swiss Public Transport', version: '1.3.0', icons }, {
     instructions:
       'Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). ' +
       'All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. ' +
@@ -64,7 +64,7 @@ export function createServer(env: Env, { icons, cache }: { icons?: { src: string
       with_bike: z.boolean().default(false).describe('Only services that carry bicycles without restrictions'),
       wheelchair_info: z.boolean().default(false).describe('Show boarding accessibility per stop, and lift faults'),
       ga_check: z.boolean().default(false).describe('Show for each leg whether the Swiss GA travelcard (Generalabonnement) covers it. Set this when the user has a GA or asks about it.'),
-      fares: z.enum(FARE_TYPES).optional().describe('Show the ticket price of each trip: full (adult), half_fare (adult with a Half Fare travelcard, Halbtax) or child (6 to 15). Set this when the user asks what a trip costs. With a GA use ga_check instead. If it is unknown whether they have a Half Fare card, use full and say so.'),
+      fares: z.enum(FARE_TYPES).optional().describe('Show the normal ticket price of each trip, and the supersaver price where one is left: full (adult), half_fare (adult with a Half Fare travelcard, Halbtax) or child (6 to 15). Set this when the user asks what a trip costs. For a return trip, plan both directions with their own times and add up the two prices. With a GA use ga_check instead. If it is unknown whether they have a Half Fare card, use full and say so.'),
       intermediate_stops: z.boolean().default(false), language,
     },
   }, (a) => answer(async () => {
