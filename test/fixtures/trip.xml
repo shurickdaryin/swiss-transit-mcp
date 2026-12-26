@@ -1,0 +1,261 @@
+<OJP xmlns:siri="http://www.siri.org.uk/siri" xmlns="http://www.vdv.de/ojp" version="2.0"><OJPResponse><siri:ServiceDelivery><OJPTripDelivery><TripResponseContext><Situations><PtSituation>
+    <siri:CreationTime>2025-02-03T12:13:00Z</siri:CreationTime>
+    <siri:ParticipantRef>ski-ddip-out-sx_prod</siri:ParticipantRef>
+    <siri:SituationNumber>ch:1:sstid:100001:ski-oct_sip2-sx_prod-TT951800-0</siri:SituationNumber>
+    <siri:Version>1</siri:Version>
+    <siri:Source>
+        <siri:SourceType>directReport</siri:SourceType>
+    </siri:Source>
+    <siri:ValidityPeriod>
+        <siri:StartTime>2025-02-03T12:13:00Z</siri:StartTime>
+        <siri:EndTime>2025-02-04T21:00:00Z</siri:EndTime>
+    </siri:ValidityPeriod>
+    <siri:AlertCause>unknown</siri:AlertCause>
+    <siri:Priority>3</siri:Priority>
+    <siri:ScopeType>stopPoint</siri:ScopeType>
+    <siri:Language>de</siri:Language>
+    <siri:PublishingActions>
+        <siri:PublishingAction>
+            <siri:PublishAtScope>
+                <siri:ScopeType>stopPoint</siri:ScopeType>
+                <siri:Affects/>
+            </siri:PublishAtScope>
+            <siri:PassengerInformationAction>
+                <siri:ActionRef/>
+                <siri:RecordedAtTime>2025-02-03T12:13:00Z</siri:RecordedAtTime>
+                <siri:Perspective>stopPoint</siri:Perspective>
+                <siri:TextualContent>
+                    <siri:SummaryContent>
+                        <siri:SummaryText xml:lang="de">Der stufenfreie Zugang zum Bahnhof Bern ist für Reisende mit Mobilitätseinschränkung unter Umständen nicht mehr garantiert.</siri:SummaryText>
+                    </siri:SummaryContent>
+                    <siri:ReasonContent>
+                        <siri:ReasonText xml:lang="de">Der Grund ist eine Liftstörung.</siri:ReasonText>
+                    </siri:ReasonContent>
+                    <siri:DescriptionContent>
+                        <siri:DescriptionText xml:lang="de">Betroffen ist der Personenlift Gleis 1/2 - Welle.</siri:DescriptionText>
+                    </siri:DescriptionContent>
+                    <siri:RecommendationContent>
+                        <siri:RecommendationText xml:lang="de">Für Reisende mit Mobilitätseinschränkung wird empfohlen, sich beim Contact Center Handicap zu melden: Tel. 0800 007 102 oder swisspass.ch/handicap.</siri:RecommendationText>
+                    </siri:RecommendationContent>
+                    <siri:DurationContent>
+                        <siri:DurationText xml:lang="de">Die Einschränkung dauert ungefähr bis 04.02.2025, 22:00.</siri:DurationText>
+                    </siri:DurationContent>
+                </siri:TextualContent>
+            </siri:PassengerInformationAction>
+        </siri:PublishingAction>
+    </siri:PublishingActions>
+</PtSituation></Situations></TripResponseContext><TripResult><Id>x</Id><Trip><Duration>PT1H17M</Duration><StartTime>2025-02-03T07:59:00Z</StartTime><EndTime>2025-02-03T15:18:00Z</EndTime><Transfers>1</Transfers><Leg>
+    <Id>1</Id>
+    <Duration>PT2M</Duration>
+    <ContinuousLeg>
+        <LegStart>
+            <GeoPosition>
+                <siri:Longitude>7.45939</siri:Longitude>
+                <siri:Latitude>46.94783</siri:Latitude>
+            </GeoPosition>
+            <Name>
+                <Text xml:lang="de">46.947825,7.459388</Text>
+            </Name>
+        </LegStart>
+        <LegEnd>
+            <siri:StopPointRef>ch:1:sloid:90034</siri:StopPointRef>
+            <Name>
+                <Text xml:lang="de">Bern, Bärenpark</Text>
+            </Name>
+        </LegEnd>
+        <Service>
+            <PersonalModeOfOperation>own</PersonalModeOfOperation>
+            <PersonalMode>foot</PersonalMode>
+        </Service>
+        <Duration>PT2M</Duration>
+        <Length>121</Length>
+    </ContinuousLeg>
+</Leg>
+<Leg>
+    <Id>2</Id>
+    <Duration>PT4M</Duration>
+    <TimedLeg>
+        <LegBoard>
+            <siri:StopPointRef>ch:1:sloid:90034:0:2</siri:StopPointRef>
+            <StopPointName>
+                <Text xml:lang="de">Bern, Bärenpark</Text>
+            </StopPointName>
+            <NameSuffix>
+                <Text xml:lang="de">PLATFORM_ACCESS_WITH_ASSISTANCE</Text>
+            </NameSuffix>
+            <ServiceDeparture>
+                <TimetabledTime>2025-02-03T08:01:00Z</TimetabledTime>
+                <EstimatedTime>2025-02-03T08:01:30Z</EstimatedTime>
+            </ServiceDeparture>
+            <Order>1</Order>
+        </LegBoard>
+        <LegIntermediate>
+            <siri:StopPointRef>ch:1:sloid:90033:0:2</siri:StopPointRef>
+            <StopPointName>
+                <Text xml:lang="de">Bern, Nydegg</Text>
+            </StopPointName>
+            <NameSuffix>
+                <Text xml:lang="de">PLATFORM_ACCESS_WITH_ASSISTANCE</Text>
+            </NameSuffix>
+            <ServiceArrival>
+                <TimetabledTime>2025-02-03T08:02:00Z</TimetabledTime>
+                <EstimatedTime>2025-02-03T08:02:30Z</EstimatedTime>
+            </ServiceArrival>
+            <ServiceDeparture>
+                 <TimetabledTime>2025-02-03T08:02:00Z</TimetabledTime>
+                 <EstimatedTime>2025-02-03T08:02:30Z</EstimatedTime>
+            </ServiceDeparture>
+            <Order>2</Order>
+        </LegIntermediate>
+        <LegIntermediate>
+            <siri:StopPointRef>ch:1:sloid:90032:0:2</siri:StopPointRef>
+            <StopPointName>
+                <Text xml:lang="de">Bern, Rathaus</Text>
+            </StopPointName>
+            <NameSuffix>
+                <Text xml:lang="de">ALTERNATIVE_TRANSPORT</Text>
+            </NameSuffix>
+            <ServiceArrival>
+                <TimetabledTime>2025-02-03T08:03:00Z</TimetabledTime>
+                <EstimatedTime>2025-02-03T08:03:30Z</EstimatedTime>
+            </ServiceArrival>
+            <ServiceDeparture>
+                <TimetabledTime>2025-02-03T08:03:00Z</TimetabledTime>
+                <EstimatedTime>2025-02-03T08:03:30Z</EstimatedTime>
+            </ServiceDeparture>
+            <Order>3</Order>
+        </LegIntermediate>
+        <LegAlight>
+            <siri:StopPointRef>ch:1:sloid:7110:0:6</siri:StopPointRef>
+            <StopPointName>
+                <Text xml:lang="de">Bern, Zytglogge</Text>
+            </StopPointName>
+            <NameSuffix>
+                <Text xml:lang="de">PLATFORM_ACCESS_WITH_ASSISTANCE</Text>
+            </NameSuffix>
+            <PlannedQuay>
+                <Text xml:lang="de">C</Text>
+            </PlannedQuay>
+            <EstimatedQuay>
+                <Text xml:lang="de">C</Text>
+            </EstimatedQuay>
+            <ServiceArrival>
+                <TimetabledTime>2025-02-03T08:05:00Z</TimetabledTime>
+                <EstimatedTime>2025-02-03T08:05:30Z</EstimatedTime>
+            </ServiceArrival>
+            <Order>4</Order>
+         </LegAlight>
+         <Service>
+            <Mode>
+                <PtMode>bus</PtMode>
+                <siri:BusSubmode>localBus</siri:BusSubmode>
+                <Name>
+                    <Text xml:lang="de">Bus</Text>
+                </Name>
+                <ShortName>
+                    <Text xml:lang="de">B</Text>
+                </ShortName>
+             </Mode>
+             <ConventionalModeOfOperation>scheduled</ConventionalModeOfOperation>
+             <TrainNumber>9992</TrainNumber>
+             <siri:LineRef>ojp:92012:_x0020_</siri:LineRef>
+             <siri:OperatorRef>827</siri:OperatorRef>
+             <PublicCode>Bus</PublicCode>
+             <PublishedServiceName>
+                 <Text xml:lang="de">12</Text>
+             </PublishedServiceName>
+             <ProductCategory>
+                 <Name>
+                     <Text xml:lang="de">Bus</Text>
+                 </Name>
+                 <ShortName>
+                     <Text xml:lang="de">B</Text>
+                 </ShortName>
+                 <ProductCategoryRef>29</ProductCategoryRef>
+             </ProductCategory>
+             <siri:DirectionRef>R</siri:DirectionRef>
+             <OperatingDayRef>2025-02-03</OperatingDayRef>
+             <DestinationStopPointRef>ch:1:sloid:76646</DestinationStopPointRef>
+             <OriginText>
+                 <Text xml:lang="de">n/a</Text>
+             </OriginText>
+             <DestinationText>
+                 <Text xml:lang="de">Bern, Bahnhof</Text>
+             </DestinationText>
+             <JourneyRef>ojp-92-12-_-j25-1-419-TA</JourneyRef>
+             <Attribute>
+                 <UserText>
+                     <Text xml:lang="de">VELOS: Platzzahl eingeschränkt</Text>
+                 </UserText>
+                 <Code>A__VB</Code>
+             </Attribute>
+<!-- ... -->
+        </Service>
+    </TimedLeg>
+</Leg><!-- ... -->
+<Leg>
+    <Id>2</Id>
+    <Duration>PT6M</Duration>
+    <TransferLeg>
+        <TransferType>walk</TransferType>
+        <LegStart>
+            <siri:StopPointRef>ch:1:sloid:7000:501:24</siri:StopPointRef>
+            <Name>
+                <Text xml:lang="de">Bern</Text>
+            </Name>
+        </LegStart>
+        <LegEnd>
+            <siri:StopPointRef>ch:1:sloid:7000:5:10</siri:StopPointRef>
+            <Name>
+                <Text xml:lang="de">Bern</Text>
+            </Name>
+        </LegEnd>
+        <Duration>PT6M</Duration>
+    </TransferLeg>
+</Leg>
+<!-- ... -->
+<Leg><Id>4</Id><!-- ... -->
+<TimedLeg>
+    <LegBoard>
+        <siri:StopPointRef>ch:1:sloid:7000:5:10</siri:StopPointRef>
+        <StopPointName>
+            <Text xml:lang="de">Bern</Text>
+        </StopPointName>
+        <PlannedQuay>
+            <Text xml:lang="de">10</Text>
+        </PlannedQuay>
+        <EstimatedQuay>
+            <Text xml:lang="de">10</Text>
+        </EstimatedQuay>
+        <NameSuffix>
+            <Text xml:lang="de">PLATFORM_ACCESS_WITH_ASSISTANCE_WHEN_NOTIFIED</Text>
+        </NameSuffix>
+        <ServiceDeparture>
+            <TimetabledTime>2025-02-03T14:47:00Z</TimetabledTime>
+            <EstimatedTime>2025-02-03T14:47:30Z</EstimatedTime>
+        </ServiceDeparture>
+        <Order>1</Order>
+    </LegBoard>
+<!-- ... -->
+    <LegAlight>
+        <siri:StopPointRef>ch:1:sloid:7100:3:4</siri:StopPointRef>
+        <StopPointName>
+            <Text xml:lang="de">Thun</Text>
+        </StopPointName>
+        <NameSuffix>
+            <Text xml:lang="de">PLATFORM_ACCESS_WITHOUT_ASSISTANCE</Text>
+        </NameSuffix>
+        <PlannedQuay>
+            <Text xml:lang="de">4</Text>
+        </PlannedQuay>
+        <EstimatedQuay>
+            <Text xml:lang="de">4</Text>
+        </EstimatedQuay>
+        <ServiceArrival>
+            <TimetabledTime>2025-02-03T15:18:00Z</TimetabledTime>
+            <EstimatedTime>2025-02-03T15:18:00Z</EstimatedTime>
+        </ServiceArrival>
+        <Order>10</Order>
+    </LegAlight>
+<!-- ... -->
+</TimedLeg></Leg></Trip></TripResult></OJPTripDelivery></siri:ServiceDelivery></OJPResponse></OJP>

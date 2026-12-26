@@ -1,0 +1,10 @@
+# Key from https://api-manager.opentransportdata.swiss (OJP 2.0)
+OTD_API_KEY=
+# siri-sx-unplanned (current incidents)
+OTD_SIRI_SX_PLAN_KEY=
+# siri-sx (planned works)
+OTD_SIRI_SX_REDUCED_PLAN_KEY=
+# Train Formation Service
+OTD_FORMATION_KEY=
+# Passphrase typed on the consent page when connecting Claude (use a long random one)
+OWNER_PASSWORD=

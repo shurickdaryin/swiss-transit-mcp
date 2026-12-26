@@ -1,0 +1,2763 @@
+{
+"edition": "2026-12-13",
+"until": "2027-12-11",
+"source": "https://www.allianceswisspass.ch/awb",
+"operators": {
+"811": {
+"name": "Autobus AG Liestal",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"812": {
+"name": "Auto AG Rothenburg",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"841": {
+"name": "Auto AG Schwyz",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"816": {
+"name": "Auto AG Uri",
+"rows": [
+[
+"Seedorf UR, Bolzbach - Flüelen - Altdorf - Göschenen/Andermatt / Altdorf - Urigen",
+true
+],
+[
+"Seedorf UR, Bolzbach - Isental / Göschenen - Göscheneralp / Urigen - Linthal / Amsteg - Bristen",
+true
+]
+]
+},
+"22": {
+"name": "Appenzeller Bahnen AG",
+"rows": [
+[
+"",
+true
+],
+[
+"Rorschach - Heiden / Rheineck-Walzenhausen / St. Gallen – Trogen",
+true
+]
+]
+},
+"262": {
+"name": "Aletsch Bahnen AG",
+"rows": [
+[
+"Zubringerlinien Bettmeralp/Riederalp/Fiescheralp",
+true
+],
+[
+"",
+false
+]
+]
+},
+"266": {
+"name": "Aletsch Bahnen AG",
+"rows": [
+[
+"Fiescheralp – Eggishorn",
+false
+]
+]
+},
+"755": {
+"name": "Autobusbetrieb Freienbach",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"862": {
+"name": "Autolinee Bleniesi SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"179": {
+"name": "Ägerisee Schifffahrt AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"813": {
+"name": "AFA Bus AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"118": {
+"name": "Elektrischer Personenaufzug Matte-Plattform AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"736": {
+"name": "AMSA - Autolinea Mendrisiense SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"819": {
+"name": "Rottal Auto AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"858": {
+"name": "Società Autolinee Regionali Luganesi",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"856": {
+"name": "Autobetrieb Sernftal AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"888": {
+"name": "Autotransports Sion-Grône-Sierre",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"870": {
+"name": "Aare Seeland mobil AG Automobildienste",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"38": {
+"name": "Aare Seeland mobil AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"128": {
+"name": "Aare Seeland mobil AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"56": {
+"name": "Aare Seeland mobil AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"81": {
+"name": "Aare Seeland mobil AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"251": {
+"name": "Andermatt-Sedrun Sport AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"723": {
+"name": "Aargau Verkehr AG (AVA)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"899": {
+"name": "Aargau Verkehr AG (AVA)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"31": {
+"name": "Aargau Verkehr AG (AVA)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"41": {
+"name": "Aargau Verkehr AG (AVA)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"96": {
+"name": "Aargau Verkehr AG (AVA)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"731": {
+"name": "Société anonyme des auto-transports de la Vallée de Joux A.V.J.",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"832": {
+"name": "Autobetrieb Weesen-Amden",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"602": {
+"name": "Bergbahnen Adelboden AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"603": {
+"name": "Bergbahnen Adelboden AG",
+"rows": [
+[
+"Gilbach, des Alpes - Geils",
+false
+]
+]
+},
+"800": {
+"name": "Bergbahnen Adelboden AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"107": {
+"name": "Bürgenstock Bahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"840": {
+"name": "Busbetrieb Aarau AG (BBA)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"697": {
+"name": "Bus Ostschweiz AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"205": {
+"name": "Bergbahnen Beckenried-Emmetten AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"265": {
+"name": "Bergbahnen Flumserberg AG",
+"rows": [
+[
+"Tannenboden - Maschgenkamm",
+false
+]
+]
+},
+"257": {
+"name": "Bergbahnen Wildhaus AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"236": {
+"name": "Bergbahnen Chur-Dreibündenstein AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"225": {
+"name": "Bergbahnen Destination Gstaad AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"282": {
+"name": "Bergbahnen Engstligenalp AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"114": {
+"name": "Bahnen Engelberg-Trübsee-Titlis AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"275": {
+"name": "Weisse Arena Bergbahnen AG",
+"rows": [
+[
+"FlemX (Flims-Cassons/Nagens Sura)",
+false
+]
+]
+},
+"7078": {
+"name": "Busbetrieb Gemeinde Bergün",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"201": {
+"name": "Firstbahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"894": {
+"name": "BGU Busbetrieb Grenchen und Umgebung AG",
+"rows": [
+[
+"Grenchen",
+false
+],
+[
+"",
+true
+]
+]
+},
+"315": {
+"name": "Bergbahnen Hohsaas AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"871": {
+"name": "Busland AG",
+"rows": [
+[
+"Burgdorf",
+true
+],
+[
+"",
+true
+]
+]
+},
+"872": {
+"name": "Busland AG Berg",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"32": {
+"name": "Bergbahn Lauterbrunnen-Mürren AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"500": {
+"name": "BLS/SBB Thun-Brig/-Interlaken",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"34": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"183": {
+"name": "BLS Schifffahrt AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"45": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"52": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"62": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"76": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"192": {
+"name": "BLS Schifffahrt AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"92": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"608": {
+"name": "BLS AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"37": {
+"name": "Baselland-Transport AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"810": {
+"name": "Genossenschaft Busbetrieb Lichtensteig-Wattwil-Ebnat-Kappel",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"307": {
+"name": "Bergbahnen Meiringen-Hasliberg AG",
+"rows": [
+[
+"Zubringerbahn Meiringen – Hasliberg Reuti",
+true
+],
+[
+"",
+false
+]
+]
+},
+"35": {
+"name": "Berner-Oberland-Bahnen AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"140": {
+"name": "Berner-Oberland-Bahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"793": {
+"name": "Busbetrieb Olten-Gösgen-Gäu AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"138": {
+"name": "Bus Ostschweiz AG",
+"rows": [
+[
+"alle Linien bis Schweizer Grenze",
+true
+]
+]
+},
+"609": {
+"name": "Comune di Personico",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"104": {
+"name": "Brienz-Rothorn-Bahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"772": {
+"name": "Busbetrieb Rapperswil-Eschenbach-Rüti ZH",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"105": {
+"name": "Braunwald-Standseilbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"714": {
+"name": "Bus Sierrois",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"283": {
+"name": "Bergbahnen Sörenberg AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"360": {
+"name": "Bodensee Schiffsbetriebe GmbH",
+"rows": [
+[
+"Romanshorn – Friedrichshafen",
+true
+]
+]
+},
+"361": {
+"name": "Bodensee Schiffsbetriebe GmbH",
+"rows": [
+[
+"Rorschach – Wasserburg – Lindau",
+false
+]
+]
+},
+"182": {
+"name": "Bielersee-Schifffahrts-Gesellschaft AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"883": {
+"name": "Busbetrieb Solothurn Grenchen und Umgebung",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"713": {
+"name": "Bus urbain de Martigny",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"766": {
+"name": "Bus und Service AG",
+"rows": [
+[
+"",
+true
+],
+[
+"Linie 3",
+true
+],
+[
+"Skibus Grüsch-Danusa",
+false
+]
+]
+},
+"815": {
+"name": "Bus und Service AG (Engadin)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"823": {
+"name": "Basler Verkehrs-Betriebe",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"777": {
+"name": "Busbetrieb Wollerau-Samstagern",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"212": {
+"name": "Téléphérique Chalais-Vercorin SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"621": {
+"name": "Communauté de communes pays d'Evian - vallée d'Abondance",
+"rows": [
+[
+"Réseau bus Evian",
+false
+]
+]
+},
+"184": {
+"name": "CGN SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"286": {
+"name": "Cardada Impianti Turistici SA",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"43": {
+"name": "Compagnie des Chemins de fer du Jura SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"833": {
+"name": "Service d'automobiles CJ",
+"rows": [
+[
+"",
+true
+],
+[
+"St-Imier - Chasseral",
+false
+]
+]
+},
+"353": {
+"name": "Deutsche Bahn AG",
+"rows": [
+[
+"Schaffhausen – Thayngen / – Erzingen (Baden)",
+true
+]
+]
+},
+"164": {
+"name": "Dolderbahn Betriebs AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"160": {
+"name": "Dampfbahn Furka Bergstrecke AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"159": {
+"name": "Drahtseilbahn Interlaken-Heimwehfluh AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"119": {
+"name": "Drahtseilbahn Marzili-Stadt Bern AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"203": {
+"name": "Brunni-Bahnen Engelberg AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"49": {
+"name": "Società per le Ferrovie Autolinee Regionali Ticinesi SA (FART)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"817": {
+"name": "Società per le Ferrovie Autolinee Regionali Ticinesi SA (FART)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"46": {
+"name": "Forchbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"196": {
+"name": "Zürichsee-Fähre Horgen-Meilen AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"47": {
+"name": "Ferrovie Luganesi SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"116": {
+"name": "Società Funicolare Cassarate-Monte Brè",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"210": {
+"name": "Funivia Monte Lema SA",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"423": {
+"name": "Ferrovie Italiane dello Stato",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"261": {
+"name": "Gstaad 3000 AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"122": {
+"name": "Gurtenbahn Bern AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"501": {
+"name": "Gemeinschaft Visp-Brig",
+"rows": [
+[
+"Visp – Brig",
+false
+]
+]
+},
+"121": {
+"name": "Gornergrat Bahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"312": {
+"name": "Gondelbahn Grindelwald-Männlichen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"323": {
+"name": "Gondelbahn Kandersteg-Oeschinensee AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"7052": {
+"name": "Gemeinde Surses - Cumegn Surses",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"123": {
+"name": "Harderbahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"9045": {
+"name": "Intertours ME Sàrl (Aventibus)",
+"rows": [
+[
+"Aventibus",
+true
+]
+]
+},
+"348": {
+"name": "Impianti turistici Rivera - Monte Tamaro",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"804": {
+"name": "JAC",
+"rows": [
+[
+"Ligne 274, uniquement sur le territoire suisse",
+true
+]
+]
+},
+"124": {
+"name": "Jungfraubahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"306": {
+"name": "Lauchernalp Bergbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"204": {
+"name": "Sihltal Zürich Uetliberg Bahn SZU AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"298": {
+"name": "Genossenschaft Lenk Bergbahnen",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"274": {
+"name": "Belalp Bahnen AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"250": {
+"name": "Luftseilbahn Dallenwil-Niederrickenbach",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"254": {
+"name": "Luftseilbahn Dallenwil-Wirzweli AG (LDW)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"55": {
+"name": "Compagnie du chemin de fer Lausanne-Echallens-Bercher SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"614": {
+"name": "Elsigenalpbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"264": {
+"name": "Stockhornbahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"263": {
+"name": "Luftseilbahn Fürgangen-Bellwald",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"244": {
+"name": "Luftseilbahn Gampel-Jeizinen",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"272": {
+"name": "Luftseilbahn Grindelwald-Pfingstegg AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"252": {
+"name": "Lenzerheide Bergbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"255": {
+"name": "Luftseilbahn Jakobsbad-Kronberg AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"310": {
+"name": "Luftseilbahn Kalpetran-Embd",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"313": {
+"name": "Luftseilbahn Kräbel-Rigi Scheidegg AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"228": {
+"name": "Luftseilbahn Kandersteg-Sunnbüel (Gemmi) AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"281": {
+"name": "Luftseilbahn Küssnacht-Seebodenalp AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"297": {
+"name": "Torrent-Bahnen Leukerbad-Albinen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"855": {
+"name": "Verkehrsbetriebe Leuk-Leukerbad und Umgebung",
+"rows": [
+[
+"",
+true
+],
+[
+"Leukerbad",
+true
+]
+]
+},
+"229": {
+"name": "Luftseilbahn Leukerbad-Gemmipass AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"273": {
+"name": "Sportbahnen Marbachegg AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"189": {
+"name": "Société de Navigation sur les Lacs de Neuchâtel et Morat S.A.",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"226": {
+"name": "Luftseilbahn Obergschwend – Rigi-Burggeist AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"3257": {
+"name": "La Punt Ferien",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"332": {
+"name": "Luftseilbahn Raron-Eischoll",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"232": {
+"name": "LRF Luftseilbahn Rhäzüns-Feldis AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"276": {
+"name": "Rosswald Bahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"211": {
+"name": "Luftseilbahn Raron-Unterbäch",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"280": {
+"name": "Luftseilbahn Stalden-Staldenried-Gspon",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"291": {
+"name": "Luftseilbahn Stalden-Staldenried-Gspon",
+"rows": [
+[
+"Staldenried – Gspon",
+false
+]
+]
+},
+"270": {
+"name": "Luftseilbahn-Genossenschaft Schattdorf-Haldi",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"268": {
+"name": "Schilthornbahn AG (Mürren-Schilthorn)",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"256": {
+"name": "Schilthornbahn AG (Stechelberg-Mürren)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"141": {
+"name": "Schilthornbahn AG (Allmendhubel)",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"213": {
+"name": "Säntis Schwebebahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"349": {
+"name": "Lungern-Turren-Bahn AG",
+"rows": [
+[
+"Lungern – Turren",
+false
+]
+]
+},
+"290": {
+"name": "Luftseilbahn Turtmann-Unterems-Oberems",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"214": {
+"name": "Luftseilbahn Unterterzen-Flumserberg AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"215": {
+"name": "Luftseilbahn Wasserauen-Ebenalp AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"216": {
+"name": "Luftseilbahn Wengen-Männlichen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"29": {
+"name": "Transports de la région Morges-Bière-Cossonay SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"764": {
+"name": "Transports de la région Morges-Bière-Cossonay SA (Auto)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"344": {
+"name": "Transports de la région Morges-Bière-Cossonay SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"129": {
+"name": "Ferrovia Monte Generoso SA",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"93": {
+"name": "Matterhorn Gotthard Bahn (Brig-Zermatt)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"48": {
+"name": "Matterhorn Gotthard Bahn (Furka Oberalp)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"199": {
+"name": "Mouettes genevois SA (MGsa)",
+"rows": [
+[
+"Genève (toutes les lignes jusqu’à la frontière suisse)",
+true
+]
+]
+},
+"64": {
+"name": "Compagnie du Chemin de fer Montreux-Oberland Bernois",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"795": {
+"name": "Compagnie du Chemin de fer Montreux-Oberland Bernois (Auto)",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"134": {
+"name": "Funicolare Lugano-Paradiso - Monte San Salvatore SA",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"709": {
+"name": "Mühleggbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"42": {
+"name": "Transports Montreux-Vevey-Riviera SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"125": {
+"name": "Transports Montreux-Vevey-Riviera SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"131": {
+"name": "Transports Montreux-Vevey-Riviera SA",
+"rows": [
+[
+"",
+true
+],
+[
+"Haut-de-Caux – Rochers-de-Naye",
+true
+]
+]
+},
+"155": {
+"name": "Transports Montreux-Vevey-Riviera SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"135": {
+"name": "Niesenbahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"149": {
+"name": "Niederhornbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"239": {
+"name": "Niederhornbahn AG",
+"rows": [
+[
+"Beatenberg – Niederhorn",
+false
+]
+]
+},
+"66": {
+"name": "Compagnie du chemin de fer Nyon-St.Cergue-Morez SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"716": {
+"name": "Ortsbus St. Moritz",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"801": {
+"name": "PostAuto AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"802": {
+"name": "PostAuto AG Berg",
+"rows": [
+[
+"",
+true
+],
+[
+"Fidaz, Bargis - Fidaz, Waldrand / Laax GR, Posta - Laax GR, Nagens / Poschiavo - Selva (Li Curt, Selva) / Brusio - Cavaione / Sfazu - Alp Camp / Nods, école - Chasseral /",
+false
+]
+]
+},
+"765": {
+"name": "PostAuto AG (Bus Commune Sion)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"342": {
+"name": "Pradaschier AG Top",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"136": {
+"name": "Pilatus-Bahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"288": {
+"name": "Bergbahnen Flumserberg AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"165": {
+"name": "UBS-Polybahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"287": {
+"name": "Pizolbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"223": {
+"name": "Pendicularas Scuol SA",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"74": {
+"name": "RegionAlps SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"137": {
+"name": "Rigi Bahnen AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"873": {
+"name": "Regionalbus Lenzburg AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"88": {
+"name": "Regionalverkehr Bern-Solothurn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"850": {
+"name": "Regionalverkehr Bern-Solothurn AG Auto",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"896": {
+"name": "Regiobus AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"72": {
+"name": "Rhätische Bahn AG (RhB)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"865": {
+"name": "Rhätische Bahn AG (RhB) Auto",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"294": {
+"name": "Télé Anzère",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"886": {
+"name": "Regionale Verkehrsbetriebe Baden-Wettingen (RVBW) AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"11": {
+"name": "Schweizerische Bundesbahnen AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"351": {
+"name": "SBB GmbH",
+"rows": [
+[
+"Basel SBB – Basel Bad. Bahnhof – Riehen",
+true
+],
+[
+"Schaffhausen – Erzingen",
+true
+]
+]
+},
+"797": {
+"name": "Stadtbus Frauenfeld",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"354": {
+"name": "Südbadenbus GmbH",
+"rows": [
+[
+"Singen – Stein am Rhein",
+true
+],
+[
+"Linienabschnitte in der Schweiz",
+true
+],
+[
+"Rheinfelden (D) Kreiskrankenhaus – HPS/Regionalspital",
+true
+]
+]
+},
+"195": {
+"name": "Schweizerische Bodensee-Schifffahrtsgesellschaft AG",
+"rows": [
+[
+"Fähre Romanshorn – Friedrichshafen",
+true
+],
+[
+"Längsfahrten am CH-Ufer / Rheineck - Konstanz",
+true
+]
+]
+},
+"357": {
+"name": "Schweizerische Bodensee-Schifffahrtsgesellschaft AG",
+"rows": [
+[
+"Rorschach – Lindau direkt oder via Wasserburg / Konstanz – Insel Mainau – Meersburg / Rundfahrten zwischen CH-Ufern und Hagnau, Langenargen",
+false
+]
+]
+},
+"369": {
+"name": "Stadtbus Tuttlingen Klink GmbH",
+"rows": [
+[
+"Stein am Rhein - Stein am Rhein, Grenzstein",
+true
+]
+]
+},
+"882": {
+"name": "Stadtbus Winterthur",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"180": {
+"name": "Schifffahrts-Genossenschaft Greifensee",
+"rows": [
+[
+"",
+false
+],
+[
+"Uster - Maur",
+true
+]
+]
+},
+"181": {
+"name": "Schifffahrtsgesellschaft Hallwilersee AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"185": {
+"name": "Schifffahrtsgesellschaft des Vierwaldstättersees (SGV) AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"186": {
+"name": "Schifffahrtsgesellschaft für den Zugersee AG (SGZ)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"142": {
+"name": "Compagnie de Chemin de Fer et d'Autobus Sierre-Montana-Crans (SMC) SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"222": {
+"name": "Sportbahnen Melchsee-Frutt Korporation Kerns",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"143": {
+"name": "Funiculaire St-Imier - Mont-Soleil SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"426": {
+"name": "SNCF LEX",
+"rows": [
+[
+"Chêne-Bourg, frontière - Annemasse",
+true
+],
+[
+"Le Châtelard-Frontière - Vallorcine",
+false
+]
+]
+},
+"188": {
+"name": "Società Navigazione del Lago di Lugano SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"737": {
+"name": "Società Navigazione del Lago di Lugano SA - Auto",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"190": {
+"name": "Società Navigazione del Lago di Lugano SA - Lago Maggiore",
+"rows": [
+[
+"Lago Maggiore innerhalb Schweizer Becken",
+true
+]
+]
+},
+"36": {
+"name": "Schweizerische Südostbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"82": {
+"name": "Schweizerische Südostbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"347": {
+"name": "Seilbahngenossenschaft Illgau",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"235": {
+"name": "Seilbahn Rickenbach-Rotenfluh",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"424": {
+"name": "Società Subalpina di Imprese Ferroviare S.p.A.",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"615": {
+"name": "Südtiroler Transportstrukturen AG",
+"rows": [
+[
+"Malles - Merano",
+false
+]
+]
+},
+"704": {
+"name": "Südtiroler Transportstrukturen AG",
+"rows": [
+[
+"Martina, cunfin – Malles, stazione",
+true
+]
+]
+},
+"234": {
+"name": "Saastal Bergbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"145": {
+"name": "Stanserhorn-Bahn-Aktiengesellschaft",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"146": {
+"name": "STI Bus AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"605": {
+"name": "STI Bus AG",
+"rows": [
+[
+"Grindelwald - Bussalp/Schwarzwaldalp",
+false
+]
+]
+},
+"859": {
+"name": "STI Bus AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"319": {
+"name": "Stoosbahnen AG - Morschach-Stoos",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"112": {
+"name": "Stoosbahnen AG - Schlattli - Stoos",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"7047": {
+"name": "Verein Bus alpin",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"827": {
+"name": "Städtische Verkehrsbetriebe Bern (SVB)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"721": {
+"name": "Städtische Verkehrsbetriebe Bern (SVB)",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"202": {
+"name": "Seilbahn Weissenstein AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"78": {
+"name": "Sihltal Zürich Uetliberg Bahn SZU AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"807": {
+"name": "Sihltal Zürich Uetliberg Bahn SZU AG - Auto",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"613": {
+"name": "Tschentenbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"689": {
+"name": "Tiefbauamt Graubünden",
+"rows": [
+[
+"Arvigo - Braggio / Selma - Landarenca",
+true
+]
+]
+},
+"113": {
+"name": "Toggenburg Bergbahnen AG",
+"rows": [
+[
+"Alt St. Johann – Alp Selamatt",
+false
+],
+[
+"",
+false
+]
+]
+},
+"277": {
+"name": "Téléphérique Dorénaz-Champexd'Alesse",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"151": {
+"name": "Transport public de la Région Lausannoise SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"233": {
+"name": "Télé-Leysin-Col des Mosses - La Lécherette",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"835": {
+"name": "TMR Transports de Martigny et Régions SA - Auto",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"61": {
+"name": "TMR Transports de Martigny et Régions SA",
+"rows": [
+[
+"Martigny – Le Châtelard-Frontière",
+true
+]
+]
+},
+"23": {
+"name": "Transports Publics du Chablais SA",
+"rows": [
+[
+"",
+true
+],
+[
+"Villars-sur-Ollon – Colde-Bretaye",
+true
+]
+]
+},
+"818": {
+"name": "Transports Publics du Chablais SA Auto",
+"rows": [
+[
+"",
+true
+],
+[
+"Aigle – Villeneuve",
+true
+]
+]
+},
+"53": {
+"name": "Transports publics fribourgeois (TPF Trafic) SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"834": {
+"name": "Transports publics fribourgeois (TPF Trafic) SA Auto",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"828": {
+"name": "Transports publics fribourgeois (TPF Trafic) SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"791": {
+"name": "Transports publics fribourgeois (TPF Trafic) SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"881": {
+"name": "Transports publics genevois",
+"rows": [
+[
+"Genève (toutes les lignes jusqu’à la frontière suisse)",
+true
+],
+[
+"Regional (toutes les lignes jusqu’à la frontière suisse)",
+true
+]
+]
+},
+"955": {
+"name": "Trasporti Pubblici Luganesi",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"738": {
+"name": "Transports Publics de la Région Nyonnaise S.A.",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"97": {
+"name": "Transports Vallée de Joux-Yverdon-Ste-Croix S.A:",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"895": {
+"name": "Transports Vallée de Joux-Yverdon-Ste-Croix S.A:",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"227": {
+"name": "Téléphérique Riddes-Isérables",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"156": {
+"name": "Transports Publics Neuchâtelois SA",
+"rows": [
+[
+"",
+true
+],
+[
+"Nordic`Bus Les Hauts-Geneveys - Vue des Alpes",
+true
+]
+]
+},
+"796": {
+"name": "Transports Publics Neuchâtelois SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"792": {
+"name": "Transports Publics Neuchâtelois SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"44": {
+"name": "Transports Publics Neuchâtelois SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"73": {
+"name": "Transports Publics Neuchâtelois SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"153": {
+"name": "Transports Publics Neuchâtelois SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"154": {
+"name": "Treib-Seelisberg-Bahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"853": {
+"name": "Theytaz Excursions SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"220": {
+"name": "Touristische Unternehmung Grächen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"311": {
+"name": "Téléverbier SA",
+"rows": [
+[
+"Le Châble - Verbier",
+true
+]
+]
+},
+"618": {
+"name": "Télé Villars-Gryon-Diablerets SA",
+"rows": [
+[
+"Villars - Roc d'Orsay / La Barboleuse - Les Chaux / Diablerets Express",
+false
+]
+]
+},
+"193": {
+"name": "Schweizerische Schifffahrtsgesellschaft Untersee und Rhein AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"889": {
+"name": "Verkehrsbetriebe Biel",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"101": {
+"name": "Verkehrsbetriebe Biel / Evilard",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"103": {
+"name": "Verkehrsbetriebe Biel / Magglingen",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"740": {
+"name": "Verkehrsbetrieb der Landschaft Davos",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"773": {
+"name": "Verkehrsbetriebe Glattal AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"799": {
+"name": "Verkehrsbetriebe Herisau",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"820": {
+"name": "Verkehrsbetriebe Luzern AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"316": {
+"name": "Valbianca SA Airolo",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"885": {
+"name": "Verkehrsbetriebe der Stadt St.Gallen",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"836": {
+"name": "Verkehrsbetriebe Schaffhausen",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"846": {
+"name": "Verkehrsbetriebe Schaffhausen Regionalverkehr",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"849": {
+"name": "Verkehrsbetriebe Zürich",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"803": {
+"name": "VerAlp",
+"rows": [
+[
+"Le Châtelard - Les Montuires - Lac d'Emosson",
+false
+]
+]
+},
+"805": {
+"name": "Verkehrsbetrieb LIECHTENSTEIN-mobil",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"876": {
+"name": "VMCV SA",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"7081": {
+"name": "Verein Naturpark Beverin",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"727": {
+"name": "Verkehrsbetriebe der Stadt Kreuzlingen",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"748": {
+"name": "Verkehrsverbund Tirol GesmbH",
+"rows": [
+[
+"Martina, cunfin – Landeck",
+true
+]
+]
+},
+"478": {
+"name": "Verkehrsverbund Vorarlberg GmbH",
+"rows": [
+[
+"Buchs SG - Schaanwald",
+true
+]
+]
+},
+"838": {
+"name": "Verkehrsbetriebe Zürichsee und Oberland (VZO) AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"157": {
+"name": "Wengernalpbahn AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"150": {
+"name": "Wengernalpbahn AG / Lauterbrunnen-Wengen",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"200": {
+"name": "Wengernalpbahn AG / Eiger-Express",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"710": {
+"name": "Bürgerbus Walperswil - Epsach - Täuffelen - Aarberg",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"299": {
+"name": "Zermatt Bergbahnen AG",
+"rows": [
+[
+"",
+false
+]
+]
+},
+"158": {
+"name": "Zugerbergbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"132": {
+"name": "zb Zentralbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"86": {
+"name": "zb Zentralbahn AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"194": {
+"name": "Zürichsee-Schifffahrtsgesellschaft AG",
+"rows": [
+[
+"",
+true
+]
+]
+},
+"839": {
+"name": "Zugerland Verkehrsbetriebe AG",
+"rows": [
+[
+"",
+true
+]
+]
+}
+}
+}

@@ -1,0 +1,199 @@
+<OJP xmlns:siri="http://www.siri.org.uk/siri" xmlns="http://www.vdv.de/ojp" version="2.0">
+    <OJPResponse>
+        <siri:ServiceDelivery>
+           <siri:ResponseTimestamp>2025-02-14T18:03:51.3185811+01:00</siri:ResponseTimestamp>
+           <siri:ProducerRef>MENTZ</siri:ProducerRef>
+           <OJPStopEventDelivery>
+               <siri:ResponseTimestamp>2025-02-14T18:03:51.3185821+01:00</siri:ResponseTimestamp>
+               <siri:RequestMessageRef>c5c59047-5c59-4ade-b635-9c942a0125ec</siri:RequestMessageRef>
+               <siri:DefaultLanguage>de</siri:DefaultLanguage>
+               <CalcTime>42</CalcTime>
+               <StopEventResponseContext>
+                   <Places>
+                       <Place>
+                           <StopPlace>
+                               <StopPlaceRef>ch:1:sloid:91178</StopPlaceRef>
+                               <StopPlaceName>
+                                   <Text xml:lang="de">Zürich, Hardturm</Text>
+                               </StopPlaceName>
+                               <TopographicPlaceRef>23026261:27</TopographicPlaceRef>
+                           </StopPlace>
+                           <Name>
+                               <Text xml:lang="de">Zürich, Hardturm</Text>
+                           </Name>
+                           <GeoPosition>
+                               <siri:Longitude>8.50455</siri:Longitude>
+                               <siri:Latitude>47.39415</siri:Latitude>
+                           </GeoPosition>
+                       </Place>
+                       <Place>
+                           <StopPoint>
+                               <siri:StopPointRef>ch:1:sloid:91178::0</siri:StopPointRef>
+                               <StopPointName>
+                                   <Text xml:lang="de">Zürich, Hardturm</Text>
+                               </StopPointName>
+                               <ParentRef>ch:1:sloid:91178</ParentRef>
+                               <TopographicPlaceRef>23026261:27</TopographicPlaceRef>
+                           </StopPoint>
+                           <Name>
+                               <Text xml:lang="de">Zürich, Hardturm</Text>
+                           </Name>
+                           <GeoPosition>
+                               <siri:Longitude>8.50455</siri:Longitude>
+                               <siri:Latitude>47.39415</siri:Latitude>
+                           </GeoPosition>
+                       </Place>
+                       <Place>
+                           <TopographicPlace>
+                               <TopographicPlaceCode>23026261:27</TopographicPlaceCode>
+                               <TopographicPlaceName>
+                                   <Text xml:lang="de">Zürich</Text>
+                               </TopographicPlaceName>
+                           </TopographicPlace>
+                           <Name>
+                               <Text xml:lang="de">Zürich</Text>
+                           </Name>
+                           <GeoPosition>
+                               <siri:Longitude>8.50455</siri:Longitude>
+                               <siri:Latitude>47.39415</siri:Latitude>
+                           </GeoPosition>
+                       </Place>
+<!-- ... --> 
+                       <Place>
+                           <StopPoint>
+                               <siri:StopPointRef>ch:1:sloid:91178::3</siri:StopPointRef>
+                               <StopPointName>
+                                   <Text xml:lang="de">Zürich, Hardturm</Text>
+                               </StopPointName>
+                               <ParentRef>ch:1:sloid:91178</ParentRef>
+                               <TopographicPlaceRef>23026261:27</TopographicPlaceRef>
+                           </StopPoint>
+                           <Name>
+                               <Text xml:lang="de">Zürich, Hardturm</Text>
+                           </Name>
+                           <GeoPosition>
+                               <siri:Longitude>8.50429</siri:Longitude>
+                               <siri:Latitude>47.39473</siri:Latitude>
+                           </GeoPosition>
+                       </Place>
+                   </Places>
+                   <Situations/>
+               </StopEventResponseContext>
+               <StopEventResult>
+                   <StopEvent>
+                       <PreviousCall>
+                           <CallAtStop>
+                               <siri:StopPointRef>ch:1:sloid:91178::0</siri:StopPointRef>
+                               <StopPointName>
+                                   <Text xml:lang="de">Zürich, Hardturm</Text>
+                               </StopPointName>
+                               <ServiceDeparture>
+                                   <TimetabledTime>2025-02-17T08:33:00Z</TimetabledTime>
+                               </ServiceDeparture>
+                               <Order>1</Order>
+                           </CallAtStop>
+                       </PreviousCall>
+<!-- ... --> 
+                       <ThisCall>
+                           <CallAtStop>
+                               <siri:StopPointRef>ch:1:sloid:30813::0</siri:StopPointRef>
+                               <StopPointName>
+                                   <Text xml:lang="de">Zürich, Kreuzplatz</Text>
+                               </StopPointName>
+                               <ServiceDeparture>
+                                   <TimetabledTime>2025-02-17T09:01:00Z</TimetabledTime>
+                               </ServiceDeparture>
+                               <Order>19</Order>
+                           </CallAtStop>
+                       </ThisCall>
+                       <OnwardCall>
+                           <CallAtStop>
+                               <siri:StopPointRef>ch:1:sloid:91119::0</siri:StopPointRef>
+                               <StopPointName>
+                                   <Text xml:lang="de">Zürich, Englischviertelstrasse</Text>
+                               </StopPointName>
+                               <ServiceArrival>
+                                   <TimetabledTime>2025-02-17T09:02:00Z</TimetabledTime>
+                               </ServiceArrival>
+                               <ServiceDeparture>
+                                   <TimetabledTime>2025-02-17T09:03:00Z</TimetabledTime>
+                               </ServiceDeparture>
+                               <Order>20</Order>
+                            </CallAtStop>
+                        </OnwardCall>
+<!-- ... --> 
+                        <OnwardCall>
+                            <CallAtStop>
+                                <siri:StopPointRef>ch:1:sloid:91233::1</siri:StopPointRef>
+                                <StopPointName>
+                                    <Text xml:lang="de">Zürich, Klusplatz</Text>
+                                </StopPointName>
+                                <PlannedQuay>
+                                    <Text xml:lang="de">B</Text>
+                                </PlannedQuay>
+                                <ServiceArrival>
+                                    <TimetabledTime>2025-02-17T09:06:00Z</TimetabledTime>
+                                </ServiceArrival>
+                            </CallAtStop>
+                        </OnwardCall>
+                        <Service>
+                            <Mode>
+                                <PtMode>tram</PtMode>
+                                <siri:TramSubmode>cityTram</siri:TramSubmode>
+                                <Name>
+                                    <Text xml:lang="de">Tram</Text>
+                                </Name>
+                                <ShortName>
+                                    <Text xml:lang="de">T</Text>
+                                </ShortName>
+                            </Mode>
+                            <ConventionalModeOfOperation>scheduled</ConventionalModeOfOperation>
+                            <TrainNumber>4619</TrainNumber>
+                            <siri:LineRef>ojp:91008:H</siri:LineRef>
+                            <siri:OperatorRef>3849</siri:OperatorRef>
+                            <PublicCode>Tram</PublicCode>
+                            <PublishedServiceName>
+                                <Text xml:lang="de">8</Text>
+                            </PublishedServiceName>
+                            <ProductCategory>
+                                <Name>
+                                    <Text xml:lang="de">Tram</Text>
+                                </Name>
+                                <ShortName>
+                                    <Text xml:lang="de">T</Text>
+                                </ShortName>
+                                <ProductCategoryRef>2</ProductCategoryRef>
+                            </ProductCategory>
+                            <siri:DirectionRef>H</siri:DirectionRef>
+                            <JourneyRef>ch:1:sjyid:100648:plan:3183eb5d-c26c-4ef4-972d-c92c4416363a</JourneyRef>
+                            <OperatingDayRef>2025-02-17</OperatingDayRef>
+                            <Cancelled>false</Cancelled>
+                            <Unplanned>false</Unplanned>
+                            <Deviation>false</Deviation>
+                            <Attribute>
+                                <UserText>
+                                    <Text xml:lang="de">Niederflureinstieg</Text>
+                                </UserText>
+                                <Code>A__NF</Code>
+                            </Attribute>
+                            <OriginStopPointRef>ch:1:sloid:91178::0</OriginStopPointRef>
+                            <DestinationStopPointRef>ch:1:sloid:91233::1</DestinationStopPointRef>
+                            <OriginText>
+                                <Text xml:lang="de">Zürich, Hardturm</Text>
+                            </OriginText>
+                            <DestinationText>
+                                <Text xml:lang="de">Zürich, Klusplatz</Text>
+                            </DestinationText>
+                        </Service>
+                        <OperatingDays>
+                            <From>2025-02-02</From>
+                            <To>2025-12-12</To>
+                            <Pattern>01111100111110011111001111100111110011111001111100111110011111001111100111110011111001111100111110011111001111100111110011111001111100011110011111000111000111110011111001111100111110011110001111100101110011111001111100111110010111001111000011110011111001111100111110011111001111100111110011111001111100111110011111</Pattern>
+                        </OperatingDays>
+                    </StopEvent>
+                </StopEventResult>
+<!-- ... --> 
+            </OJPStopEventDelivery>
+        </siri:ServiceDelivery>
+    </OJPResponse>
+</OJP>

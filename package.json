@@ -1,0 +1,32 @@
+{
+  "name": "swiss-transit-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js --log-level=warning",
+    "dev": "npm run build && PORT=8791 PUBLIC_URL=http://localhost:8791 STORE=memory node --env-file=.dev.vars dist/server.js",
+    "start": "node dist/server.js",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "fast-xml-parser": "^5.12.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

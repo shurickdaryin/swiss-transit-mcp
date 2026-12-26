@@ -1,0 +1,47 @@
+<Siri xmlns:siri="x"><PtSituationElement>
+    <siri:CreationTime>2025-02-03T12:13:00Z</siri:CreationTime>
+    <siri:ParticipantRef>ski-ddip-out-sx_prod</siri:ParticipantRef>
+    <siri:SituationNumber>ch:1:sstid:100001:ski-oct_sip2-sx_prod-TT951800-0</siri:SituationNumber>
+    <siri:Version>1</siri:Version>
+    <siri:Source>
+        <siri:SourceType>directReport</siri:SourceType>
+    </siri:Source>
+    <siri:ValidityPeriod>
+        <siri:StartTime>2025-02-03T12:13:00Z</siri:StartTime>
+        <siri:EndTime>2025-02-04T21:00:00Z</siri:EndTime>
+    </siri:ValidityPeriod>
+    <siri:AlertCause>unknown</siri:AlertCause>
+    <siri:Priority>3</siri:Priority>
+    <siri:ScopeType>stopPoint</siri:ScopeType>
+    <siri:Language>de</siri:Language>
+    <siri:PublishingActions>
+        <siri:PublishingAction>
+            <siri:PublishAtScope>
+                <siri:ScopeType>stopPoint</siri:ScopeType>
+                <siri:Affects/>
+            </siri:PublishAtScope>
+            <siri:PassengerInformationAction>
+                <siri:ActionRef/>
+                <siri:RecordedAtTime>2025-02-03T12:13:00Z</siri:RecordedAtTime>
+                <siri:Perspective>stopPoint</siri:Perspective>
+                <siri:TextualContent>
+                    <siri:SummaryContent>
+                        <siri:SummaryText xml:lang="de">Der stufenfreie Zugang zum Bahnhof Bern ist für Reisende mit Mobilitätseinschränkung unter Umständen nicht mehr garantiert.</siri:SummaryText>
+                    </siri:SummaryContent>
+                    <siri:ReasonContent>
+                        <siri:ReasonText xml:lang="de">Der Grund ist eine Liftstörung.</siri:ReasonText>
+                    </siri:ReasonContent>
+                    <siri:DescriptionContent>
+                        <siri:DescriptionText xml:lang="de">Betroffen ist der Personenlift Gleis 1/2 - Welle.</siri:DescriptionText>
+                    </siri:DescriptionContent>
+                    <siri:RecommendationContent>
+                        <siri:RecommendationText xml:lang="de">Für Reisende mit Mobilitätseinschränkung wird empfohlen, sich beim Contact Center Handicap zu melden: Tel. 0800 007 102 oder swisspass.ch/handicap.</siri:RecommendationText>
+                    </siri:RecommendationContent>
+                    <siri:DurationContent>
+                        <siri:DurationText xml:lang="de">Die Einschränkung dauert ungefähr bis 04.02.2025, 22:00.</siri:DurationText>
+                    </siri:DurationContent>
+                </siri:TextualContent>
+            </siri:PassengerInformationAction>
+        </siri:PublishingAction>
+    </siri:PublishingActions>
+</PtSituationElement></Siri>
