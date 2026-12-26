@@ -1,5 +1,6 @@
 import type { Env } from './env';
-import { apiFetch } from './http';
+import type { FeedCache, FeedCopy } from './feed-cache';
+import { ApiError, apiFetch } from './http';
 import { toLocal } from './time';
 
 export interface Disruption {
@@ -82,23 +83,55 @@ export async function parseSiri(chunks: AsyncIterable<string> | Iterable<string>
   return out;
 }
 
-const cache = new Map<string, { until: number; list: Promise<Disruption[]> }>();
-
 const FEEDS = {
   // Despite its name, siri-sx holds only planned works; current incidents are only in the other feed.
-  planned: { path: 'siri-sx', key: 'OTD_SIRI_SX_REDUCED_PLAN_KEY', ttl: 3600 }, // limit 10/hour, 48/day
-  unplanned: { path: 'siri-sx-unplanned', key: 'OTD_SIRI_SX_PLAN_KEY', ttl: 60 }, // limit 2/minute
+  planned: { path: 'siri-sx', key: 'OTD_SIRI_SX_REDUCED_PLAN_KEY', ttl: 3600_000, keep: true }, // limit 10/hour, 48/day
+  unplanned: { path: 'siri-sx-unplanned', key: 'OTD_SIRI_SX_PLAN_KEY', ttl: 60_000, keep: false }, // limit 2/minute
 } as const;
+type FeedName = keyof typeof FEEDS;
 
-function load(env: Env, name: keyof typeof FEEDS): Promise<Disruption[]> {
-  const hit = cache.get(name);
-  if (hit && hit.until > Date.now()) return hit.list;
+/** Planned works change slowly, so an old copy beats none. */
+const MAX_AGE = 48 * 3600_000;
+
+const memory = new Map<FeedName, FeedCopy>();
+const running = new Map<FeedName, Promise<FeedCopy>>();
+const blocked = new Map<FeedName, ApiError>();
+/** For tests. */
+export const forgetFeeds = () => { memory.clear(); running.clear(); blocked.clear(); };
+
+async function load(env: Env, name: FeedName, cache?: FeedCache): Promise<FeedCopy> {
   const feed = FEEDS[name];
-  const list = apiFetch(`https://api.opentransportdata.swiss/la/${feed.path}`, env[feed.key] || env.OTD_API_KEY, `Disruptions (${name})`, {}, 50_000)
-    .then((res) => parseSiri(res.body!.pipeThrough(new TextDecoderStream() as any) as unknown as AsyncIterable<string>));
-  cache.set(name, { until: Date.now() + feed.ttl * 1000, list });
-  list.catch(() => cache.delete(name)); // never cache a failure
-  return list;
+  const fresh = (copy?: FeedCopy) => copy && copy.at + feed.ttl > Date.now();
+  let copy = memory.get(name);
+  if (!fresh(copy) && feed.keep && cache) {
+    const kept = await cache.get(name).catch((error) => { console.error('Reading the kept feed failed', error); return undefined; });
+    if (kept && kept.at > (copy?.at ?? 0)) memory.set(name, copy = kept);
+  }
+  if (copy && fresh(copy)) return copy;
+  try {
+    const block = blocked.get(name);
+    if (block?.retryAt && block.retryAt > Date.now()) throw block;
+    const res = await apiFetch(`https://api.opentransportdata.swiss/la/${feed.path}`, env[feed.key] || env.OTD_API_KEY, `Disruptions (${name})`, {}, 50_000);
+    const list = await parseSiri(res.body!.pipeThrough(new TextDecoderStream() as any) as unknown as AsyncIterable<string>);
+    const loaded = { at: Date.now(), list };
+    memory.set(name, loaded);
+    if (feed.keep && cache) await cache.put(name, loaded).catch((error) => console.error('Keeping the feed failed', error));
+    return loaded;
+  } catch (error) {
+    if (error instanceof ApiError && error.retryAt) blocked.set(name, error);
+    if (feed.keep && copy && copy.at + MAX_AGE > Date.now()) return copy;
+    throw error;
+  }
+}
+
+/** Calls that arrive together share one download. */
+function shared(env: Env, name: FeedName, cache?: FeedCache): Promise<FeedCopy> {
+  let job = running.get(name);
+  if (!job) {
+    job = load(env, name, cache).finally(() => running.delete(name));
+    running.set(name, job);
+  }
+  return job;
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -122,7 +155,16 @@ export function selectDisruptions(list: Disruption[], q: { query?: string; at: D
   };
 }
 
-export async function getDisruptions(env: Env, q: { query?: string; planned: boolean; at: Date; lang: string; limit: number }) {
-  const lists = await Promise.all([load(env, 'unplanned'), ...(q.planned ? [load(env, 'planned')] : [])]);
-  return selectDisruptions(lists.flat(), q);
+export async function getDisruptions(env: Env, q: { query?: string; planned: boolean; at: Date; lang: string; limit: number }, cache?: FeedCache) {
+  const [current, planned] = await Promise.allSettled([shared(env, 'unplanned'), ...(q.planned ? [shared(env, 'planned', cache)] : [])]);
+  if (current!.status === 'rejected' && planned?.status !== 'fulfilled') throw current!.reason;
+  const why = (r?: PromiseSettledResult<FeedCopy>) => (r?.status === 'rejected' ? (r.reason instanceof Error ? r.reason.message : String(r.reason)) : undefined);
+  const list = [current, planned].flatMap((r) => (r?.status === 'fulfilled' ? r.value.list : []));
+  const missing = [why(current) && `Current incidents are missing: ${why(current)}`, why(planned) && `Planned works are missing: ${why(planned)}`].filter(Boolean);
+  const old = planned?.status === 'fulfilled' && planned.value.at + 2 * FEEDS.planned.ttl < Date.now();
+  return {
+    ...selectDisruptions(list, q),
+    incomplete: missing.length ? missing.join(' ') : undefined,
+    planned_works_as_of: old ? toLocal(new Date(planned.value.at).toISOString()) : undefined,
+  };
 }

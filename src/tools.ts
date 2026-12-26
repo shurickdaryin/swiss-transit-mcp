@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getDisruptions } from './disruptions';
 import type { Env } from './env';
+import type { FeedCache } from './feed-cache';
 import { FARE_TYPES, addFares } from './fare';
 import { getFormation } from './formation';
 import { gaSource } from './ga';
@@ -24,9 +25,9 @@ async function answer(run: () => Promise<object>) {
   }
 }
 
-export function createServer(env: Env, icons?: { src: string; mimeType: string; sizes: string[] }[]): McpServer {
+export function createServer(env: Env, { icons, cache }: { icons?: { src: string; mimeType: string; sizes: string[] }[]; cache?: FeedCache } = {}): McpServer {
   const key = env.OTD_API_KEY;
-  const server = new McpServer({ name: 'swiss-transit', title: 'Swiss Public Transport', version: '1.1.0', icons }, {
+  const server = new McpServer({ name: 'swiss-transit', title: 'Swiss Public Transport', version: '1.2.0', icons }, {
     instructions:
       'Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). ' +
       'All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. ' +
@@ -142,7 +143,7 @@ export function createServer(env: Env, icons?: { src: string; mimeType: string; 
     },
   }, (a) => answer(() => getDisruptions(env, {
     query: a.query, planned: a.include_planned, at: new Date(parseTime(a.time)), lang: a.language, limit: a.limit,
-  })));
+  }, cache)));
 
   server.registerTool('train_formation', {
     title: 'Train formation',

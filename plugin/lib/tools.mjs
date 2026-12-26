@@ -3,39 +3,34 @@ import { c as array, f as init_schemas, g as number, l as boolean, o as _enum, x
 import { n as init_mcp, t as McpServer } from "./mcp-sdk2.mjs";
 import { n as init_XMLParser, t as XMLParser } from "./xml-parser.mjs";
 import { a as operators$1, i as init_ga_data, n as operator_names_default, o as source, r as edition, s as until, t as init_operator_names } from "./data.mjs";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { gunzip, gzip } from "node:zlib";
 
-// src/http.ts
-/** GET/POST against opentransportdata.swiss with errors that tell the user what to fix. */
-async function apiFetch(url, key, api, init = {}, timeoutMs = 25e3) {
-	if (!key) throw new ApiError(`No API key is configured for ${api}.`);
-	const headers = new Headers(init.headers);
-	headers.set("Authorization", `Bearer ${key}`);
-	headers.set("User-Agent", "swiss-transit-mcp/1.0");
-	let res;
-	const send = () => fetch(url, {
-		...init,
-		headers,
-		signal: AbortSignal.timeout(timeoutMs)
-	});
-	try {
-		res = await send().catch((error) => {
-			if (error?.name === "TimeoutError") throw error;
-			return send();
-		});
-	} catch (error) {
-		throw new ApiError(`${api} did not respond: ${error instanceof Error ? error.message : String(error)}`);
-	}
-	if (res.ok) return res;
-	const full = await res.text();
-	const body = (/ErrorText>([^<]+)</.exec(full)?.[1] ?? full).slice(0, 300);
-	if (res.status === 401 || res.status === 403) throw new ApiError(`${api} rejected the API key (HTTP ${res.status}). The key must be subscribed to this API at https://api-manager.opentransportdata.swiss.`);
-	if (res.status === 429) throw new ApiError(`${api} rate limit reached (HTTP 429). Most limits reset within a minute; planned works allow 10 downloads an hour and 48 a day.`);
-	throw new ApiError(`${api} returned HTTP ${res.status}: ${body}`);
-}
-var ApiError;
-function init_http() {
-	return (init_http = __esmMin((() => {
-		ApiError = class extends Error {};
+// src/file-cache.ts
+var FileCache;
+function init_file_cache() {
+	return (init_file_cache = __esmMin((() => {
+		/** For the local plugin: holds only the public list of notices, shared by all Claude Code sessions. */
+		FileCache = class {
+			dir;
+			constructor(dir = process.env.CLAUDE_PLUGIN_DATA || join(homedir(), ".cache", "swiss-transit-mcp")) {
+				this.dir = dir;
+			}
+			file = (name) => join(this.dir, `${name}.json.gz`);
+			async get(name) {
+				const data = await readFile(this.file(name)).catch(() => void 0);
+				return data && JSON.parse((await promisify(gunzip)(data)).toString());
+			}
+			async put(name, copy) {
+				await mkdir(this.dir, { recursive: true });
+				const temp = `${this.file(name)}.${process.pid}`;
+				await writeFile(temp, await promisify(gzip)(JSON.stringify(copy)));
+				await rename(temp, this.file(name));
+			}
+		};
 	})))();
 }
 
@@ -98,6 +93,51 @@ function init_time() {
 			minute: "2-digit",
 			second: "2-digit"
 		});
+	})))();
+}
+
+// src/http.ts
+/** GET/POST against opentransportdata.swiss with errors that tell the user what to fix. */
+async function apiFetch(url, key, api, init = {}, timeoutMs = 25e3) {
+	if (!key) throw new ApiError(`No API key is configured for ${api}.`);
+	const headers = new Headers(init.headers);
+	headers.set("Authorization", `Bearer ${key}`);
+	headers.set("User-Agent", "swiss-transit-mcp/1.0");
+	let res;
+	const send = () => fetch(url, {
+		...init,
+		headers,
+		signal: AbortSignal.timeout(timeoutMs)
+	});
+	try {
+		res = await send().catch((error) => {
+			if (error?.name === "TimeoutError") throw error;
+			return send();
+		});
+	} catch (error) {
+		throw new ApiError(`${api} did not respond: ${error instanceof Error ? error.message : String(error)}`);
+	}
+	if (res.ok) return res;
+	const full = await res.text();
+	const body = (/ErrorText>([^<]+)</.exec(full)?.[1] ?? full).slice(0, 300);
+	if (res.status === 401 || res.status === 403) throw new ApiError(`${api} rejected the API key (HTTP ${res.status}). The key must be subscribed to this API at https://api-manager.opentransportdata.swiss.`);
+	if (res.status === 429) {
+		const reset = Number(res.headers.get("x-ratelimit-reset")) * 1e3;
+		const known = reset > Date.now() && reset < Date.now() + 9e7;
+		const error = new ApiError(`${api} rate limit reached (HTTP 429). ${known ? `It resets at ${toLocal(new Date(reset).toISOString())}.` : "Most limits reset within a minute."}`);
+		if (known) error.retryAt = reset;
+		throw error;
+	}
+	throw new ApiError(`${api} returned HTTP ${res.status}: ${body}`);
+}
+var ApiError;
+function init_http() {
+	return (init_http = __esmMin((() => {
+		init_time();
+		ApiError = class extends Error {
+			/** Set when a rate limit is reached: asking again before this time is pointless. */
+			retryAt;
+		};
 	})))();
 }
 
@@ -176,17 +216,42 @@ async function parseSiri(chunks) {
 	}
 	return out;
 }
-function load(env, name) {
-	const hit = cache.get(name);
-	if (hit && hit.until > Date.now()) return hit.list;
+async function load(env, name, cache) {
 	const feed = FEEDS[name];
-	const list = apiFetch(`https://api.opentransportdata.swiss/la/${feed.path}`, env[feed.key] || env.OTD_API_KEY, `Disruptions (${name})`, {}, 5e4).then((res) => parseSiri(res.body.pipeThrough(new TextDecoderStream())));
-	cache.set(name, {
-		until: Date.now() + feed.ttl * 1e3,
-		list
-	});
-	list.catch(() => cache.delete(name));
-	return list;
+	const fresh = (copy) => copy && copy.at + feed.ttl > Date.now();
+	let copy = memory.get(name);
+	if (!fresh(copy) && feed.keep && cache) {
+		const kept = await cache.get(name).catch((error) => {
+			console.error("Reading the kept feed failed", error);
+		});
+		if (kept && kept.at > (copy?.at ?? 0)) memory.set(name, copy = kept);
+	}
+	if (copy && fresh(copy)) return copy;
+	try {
+		const block = blocked.get(name);
+		if (block?.retryAt && block.retryAt > Date.now()) throw block;
+		const list = await parseSiri((await apiFetch(`https://api.opentransportdata.swiss/la/${feed.path}`, env[feed.key] || env.OTD_API_KEY, `Disruptions (${name})`, {}, 5e4)).body.pipeThrough(new TextDecoderStream()));
+		const loaded = {
+			at: Date.now(),
+			list
+		};
+		memory.set(name, loaded);
+		if (feed.keep && cache) await cache.put(name, loaded).catch((error) => console.error("Keeping the feed failed", error));
+		return loaded;
+	} catch (error) {
+		if (error instanceof ApiError && error.retryAt) blocked.set(name, error);
+		if (feed.keep && copy && copy.at + MAX_AGE > Date.now()) return copy;
+		throw error;
+	}
+}
+/** Calls that arrive together share one download. */
+function shared(env, name, cache) {
+	let job = running.get(name);
+	if (!job) {
+		job = load(env, name, cache).finally(() => running.delete(name));
+		running.set(name, job);
+	}
+	return job;
 }
 function selectDisruptions(list, q) {
 	const words = fold$1(q.query ?? "").split(/[\s,]+/).filter(Boolean);
@@ -217,10 +282,20 @@ function selectDisruptions(list, q) {
 		}))
 	};
 }
-async function getDisruptions(env, q) {
-	return selectDisruptions((await Promise.all([load(env, "unplanned"), ...q.planned ? [load(env, "planned")] : []])).flat(), q);
+async function getDisruptions(env, q, cache) {
+	const [current, planned] = await Promise.allSettled([shared(env, "unplanned"), ...q.planned ? [shared(env, "planned", cache)] : []]);
+	if (current.status === "rejected" && planned?.status !== "fulfilled") throw current.reason;
+	const why = (r) => r?.status === "rejected" ? r.reason instanceof Error ? r.reason.message : String(r.reason) : void 0;
+	const list = [current, planned].flatMap((r) => r?.status === "fulfilled" ? r.value.list : []);
+	const missing = [why(current) && `Current incidents are missing: ${why(current)}`, why(planned) && `Planned works are missing: ${why(planned)}`].filter(Boolean);
+	const old = planned?.status === "fulfilled" && planned.value.at + 2 * FEEDS.planned.ttl < Date.now();
+	return {
+		...selectDisruptions(list, q),
+		incomplete: missing.length ? missing.join(" ") : void 0,
+		planned_works_as_of: old ? toLocal(new Date(planned.value.at).toISOString()) : void 0
+	};
 }
-var LANGS, unescape, OPEN, CLOSE, cache, FEEDS, fold$1;
+var LANGS, unescape, OPEN, CLOSE, FEEDS, MAX_AGE, memory, running, blocked, fold$1;
 function init_disruptions() {
 	return (init_disruptions = __esmMin((() => {
 		init_http();
@@ -240,19 +315,25 @@ function init_disruptions() {
 		}[e.toLowerCase()]);
 		OPEN = /<(?:\w+:)?PtSituationElement\b/;
 		CLOSE = "PtSituationElement>";
-		cache = /* @__PURE__ */ new Map();
 		FEEDS = {
 			planned: {
 				path: "siri-sx",
 				key: "OTD_SIRI_SX_REDUCED_PLAN_KEY",
-				ttl: 3600
+				ttl: 36e5,
+				keep: true
 			},
 			unplanned: {
 				path: "siri-sx-unplanned",
 				key: "OTD_SIRI_SX_PLAN_KEY",
-				ttl: 60
+				ttl: 6e4,
+				keep: false
 			}
 		};
+		/** Planned works change slowly, so an old copy beats none. */
+		MAX_AGE = 1728e5;
+		memory = /* @__PURE__ */ new Map();
+		running = /* @__PURE__ */ new Map();
+		blocked = /* @__PURE__ */ new Map();
 		fold$1 = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 	})))();
 }
@@ -419,6 +500,7 @@ function parsePlaces(delivery) {
 		const type = p.StopPlace || p.StopPoint ? "stop" : p.Address ? "address" : "poi";
 		const geo = p.GeoPosition;
 		return prune({
+			lines: (p.Mode ?? []).length,
 			id,
 			name: text(p.StopPlace?.StopPlaceName) ?? text(p.Name) ?? "?",
 			type,
@@ -428,6 +510,23 @@ function parsePlaces(delivery) {
 			match: r.Probability && Number(r.Probability)
 		});
 	});
+}
+/**
+* When a name exists in many towns, the API rates all of them nearly alike and lists "Port, Bellevue" before "Zürich, Bellevue".
+* It gives no measure of importance, so among such stops those with trams or trains come first.
+*/
+function rankByImportance(places, query) {
+	const top = places[0]?.match ?? 1;
+	if (top >= .9) return places;
+	const wanted = words(query).split(" ");
+	const weight = (p) => {
+		const has = words(p.name).split(" ");
+		return p.type === "stop" && (p.match ?? 0) >= top - .06 && wanted.every((w) => has.includes(w)) && p.modes?.some((m) => m === "tram" || m === "rail") ? 1 + (p.lines ?? 0) : 0;
+	};
+	return places.map((p) => ({
+		p,
+		w: weight(p)
+	})).sort((a, b) => b.w - a.w).map(({ p }) => p);
 }
 function metresBetween(lat1, lon1, lat2, lon2) {
 	const rad = Math.PI / 180;
@@ -456,7 +555,7 @@ async function findPlaces(key, q, lang) {
 	else if (q.query) input = `<Name>${esc(q.query)}</Name>`;
 	else throw new Error("Give either a name (query) or both lat and lon.");
 	const near = q.lat !== void 0 && q.lon !== void 0;
-	const wanted = near ? 100 : q.limit ?? 5;
+	const wanted = near ? 100 : 40;
 	if (q.separate && (q.types?.length ?? 0) > 1) {
 		const lists = await Promise.all(q.types.map((t) => findPlaces(key, {
 			...q,
@@ -466,7 +565,7 @@ async function findPlaces(key, q, lang) {
 	}
 	const types = (q.types?.length ? q.types : ["stop"]).map((t) => `<Type>${t}</Type>`).join("");
 	const places = parsePlaces(await ojp(key, "LocationInformation", `<InitialInput>${input}</InitialInput><Restrictions>${types}<NumberOfResults>${wanted}</NumberOfResults><IncludePtModes>true</IncludePtModes></Restrictions>`, lang));
-	return near ? nearest(places, q.lat, q.lon, q.limit ?? 5, radius) : places.slice(0, q.limit ?? 5);
+	return (near ? nearest(places, q.lat, q.lon, q.limit ?? 5, radius) : rankByImportance(places, q.query).slice(0, q.limit ?? 5)).map(({ lines: _lines, ...p }) => p);
 }
 function choosePlace(found, input) {
 	const best = found.find((p) => p.type === "stop" && (p.match ?? 0) >= .9) ?? found[0];
@@ -548,22 +647,22 @@ function parseCall(raw, opts = {}) {
 	});
 }
 function occupancy(list) {
-	const parts = (list ?? []).filter((o) => o?.OccupancyLevel && o.OccupancyLevel !== "unknown").map((o) => `${o.FareClass === "firstClass" ? "1st" : o.FareClass === "secondClass" ? "2nd" : o.FareClass ?? "all"}: ${o.OccupancyLevel}`);
+	const parts = (list ?? []).filter((o) => o?.OccupancyLevel && o.OccupancyLevel !== "unknown").map((o) => `${o.FareClass === "firstClass" ? "1st class" : o.FareClass === "secondClass" ? "2nd class" : "all classes"}: ${OCCUPANCY[o.OccupancyLevel] ?? o.OccupancyLevel.replace(/([A-Z])/g, " $1").toLowerCase()}`);
 	return parts.length ? parts.join(", ") : void 0;
 }
 function operatorName(ref) {
 	const code = ref?.replace(/^.*:/, "").replace(/^0+/, "") ?? "";
 	return Object.hasOwn(operator_names_default, code) ? operator_names_default[code] : void 0;
 }
-/** Long-distance trains without a line number are known by their train number: "EC" -> "EC 17". */
-function lineName(name, train) {
-	return name && train && /^(IC|ICE|ICN|EC|ECE|EN|IR|NJ|RJ|RJX|TGV)$/.test(name) ? `${name} ${train}` : name;
+/** Trains without a line number are known by their train number: "EC" -> "EC 17", and some night trains "S" -> "S 18013". */
+function lineName(name, train, rail) {
+	return name && train && (/^(IC|ICE|ICN|EC|ECE|EN|IR|NJ|RJ|RJX|TGV)$/.test(name) || rail && /^[A-Z]{1,4}$/.test(name)) ? `${name} ${train}` : name;
 }
 function parseService(s, attributes = false) {
 	const mode = s?.Mode?.[0];
 	const category = text(s?.ProductCategory?.ShortName) ?? text(mode?.ShortName);
 	return prune({
-		line: lineName(text(s?.PublishedServiceName) ?? text(s?.PublishedLineName), s?.TrainNumber),
+		line: lineName(text(s?.PublishedServiceName) ?? text(s?.PublishedLineName), s?.TrainNumber, mode?.PtMode === "rail"),
 		mode: category === "CC" ? "rail" : mode?.PtMode,
 		category,
 		train_number: s?.TrainNumber,
@@ -720,7 +819,7 @@ function parseTripInfo(delivery) {
 		disruptions: parseSituations(delivery.TripInfoResponseContext).map((s) => s.text)
 	});
 }
-var ENDPOINT, LISTS, parseXml, parser, esc, ojpEnvelope, STOP_ID, COORDS, apiRadius, words, MIN_MATCH, ACCESS;
+var ENDPOINT, LISTS, parseXml, parser, esc, ojpEnvelope, STOP_ID, COORDS, apiRadius, words, MIN_MATCH, ACCESS, OCCUPANCY;
 function init_ojp() {
 	return (init_ojp = __esmMin((() => {
 		init_XMLParser();
@@ -780,6 +879,17 @@ ${requests}
 			PLATFORM_ACCESS_WITH_ASSISTANCE_WHEN_NOTIFIED: "with assistance, advance notice required",
 			PLATFORM_NOT_WHEELCHAIR_ACCESSIBLE: "not wheelchair accessible",
 			ALTERNATIVE_TRANSPORT: "alternative transport provided"
+		};
+		OCCUPANCY = {
+			empty: "nearly empty",
+			manySeatsAvailable: "many seats free",
+			seatsAvailable: "seats free",
+			fewSeatsAvailable: "few seats free",
+			standingAvailable: "standing room only",
+			standingRoomOnly: "standing room only",
+			crushedStandingRoomOnly: "very crowded, little standing room",
+			full: "full",
+			notAcceptingPassengers: "not taking passengers"
 		};
 	})))();
 }
@@ -1039,12 +1149,12 @@ async function answer(run) {
 		};
 	}
 }
-function createServer(env, icons) {
+function createServer(env, { icons, cache } = {}) {
 	const key = env.OTD_API_KEY;
 	const server = new McpServer({
 		name: "swiss-transit",
 		title: "Swiss Public Transport",
-		version: "1.1.0",
+		version: "1.2.0",
 		icons
 	}, { instructions: "Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. If an \"interpreted\" place is marked uncertain, or has alternatives, check it is what the user meant before relying on the result." });
 	server.registerTool("find_stops", {
@@ -1192,7 +1302,7 @@ function createServer(env, icons) {
 		at: new Date(parseTime(a.time)),
 		lang: a.language,
 		limit: a.limit
-	})));
+	}, cache)));
 	server.registerTool("train_formation", {
 		title: "Train formation",
 		description: "Coaches in platform-sector order (not necessarily direction of travel): 1st/2nd class, restaurant, family zone, bike hooks, wheelchair and low-floor coaches. Today only. Take train_number from plan_trip or stop_board.",
@@ -1248,4 +1358,4 @@ function init_tools() {
 	})))();
 }
 
-export { init_tools as n, createServer as t };
+export { init_file_cache as i, init_tools as n, FileCache as r, createServer as t };

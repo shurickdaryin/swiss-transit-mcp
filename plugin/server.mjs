@@ -1,12 +1,13 @@
 import { t as __esmMin } from "./lib/rolldown-runtime.mjs";
 import { i as init_stdio, r as StdioServerTransport } from "./lib/mcp-sdk2.mjs";
-import { n as init_tools, t as createServer } from "./lib/tools.mjs";
+import { i as init_file_cache, n as init_tools, r as FileCache, t as createServer } from "./lib/tools.mjs";
 
 // src/local.ts
 var read, env;
 function init_local() {
 	return (init_local = __esmMin((async () => {
 		init_stdio();
+		init_file_cache();
 		init_tools();
 		read = (name) => {
 			const value = process.env[name]?.trim();
@@ -19,7 +20,7 @@ function init_local() {
 			OTD_FORMATION_KEY: read("OTD_FORMATION_KEY"),
 			OTD_FARE_KEY: read("OTD_FARE_KEY")
 		};
-		await createServer(env).connect(new StdioServerTransport());
+		await createServer(env, { cache: new FileCache() }).connect(new StdioServerTransport());
 	})))();
 }
 

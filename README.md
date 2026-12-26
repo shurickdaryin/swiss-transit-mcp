@@ -14,7 +14,7 @@ There are two ways to use it, both with your own API keys:
 | --- | --- |
 | `find_stops`, `plan_trip`, `stop_board`, `track_journey` | OJP 2.0 |
 | ticket prices in `plan_trip` | OJPFare (beta) |
-| `disruptions` | SIRI-SX (cached 1 min; planned works 1 h) |
+| `disruptions` | SIRI-SX (cached 1 min; planned works 1 h, kept across restarts) |
 | `train_formation` | Train Formation Service v2 (today only) |
 
 ## Claude Code plugin
@@ -52,7 +52,7 @@ More example questions and help with problems are in the [plugin README](plugin/
 
 In Claude: Settings > Connectors > Add custom connector, URL `https://<service-url>/mcp`, then enter the passphrase.
 
-It uses Cloud Run (scales to zero, at most one instance), Firestore (collection `oauth`: hashed login tokens) and Secret Manager.
+It uses Cloud Run (scales to zero, at most one instance), Firestore (collections `oauth`: hashed login tokens, `feeds`: the public list of planned works) and Secret Manager.
 
 ## Notes
 
@@ -84,7 +84,7 @@ It is a guide, not a promise: check with the operator when it matters. Thurbo an
 ## Development
 
 `npm test` runs the tests. After changing `src/`, run `npm run build:plugin` and commit the `plugin` folder; raise `version` in
-`plugin/.claude-plugin/plugin.json` so that users get the update. `node --env-file=.dev.vars scripts/smoke-local.mjs` calls every plugin tool with real keys.
+`plugin/.claude-plugin/plugin.json` so that users get the update. `node --env-file=.dev.vars scripts/smoke-local.mjs` calls every plugin tool with real keys (planned works only with `--planned`).
 
 ## Licence
 

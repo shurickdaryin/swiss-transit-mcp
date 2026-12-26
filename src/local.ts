@@ -1,6 +1,7 @@
 // Local version for the Claude Code plugin: talks over stdin/stdout, with the user's own API keys. No sign-in, no cloud.
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Env } from './env';
+import { FileCache } from './file-cache';
 import { createServer } from './tools';
 
 // An optional setting left blank can arrive empty or as the unreplaced "${user_config.…}" text.
@@ -16,4 +17,4 @@ const env: Env = {
   OTD_FARE_KEY: read('OTD_FARE_KEY'),
 };
 
-await createServer(env).connect(new StdioServerTransport()); // stdout belongs to the protocol: log only to stderr
+await createServer(env, { cache: new FileCache() }).connect(new StdioServerTransport()); // stdout belongs to the protocol: log only to stderr

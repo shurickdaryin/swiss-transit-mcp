@@ -25,7 +25,8 @@ Nothing is sent to anyone else, and nothing is sold or used for advertising.
 
 ## What is kept, and for how long
 
-- The plugin saves no lookups. It keeps the public list of disruptions in memory for up to an hour, until Claude Code closes.
+- The plugin saves no lookups. It keeps a copy of the public list of planned works in its data folder (or
+  `~/.cache/swiss-transit-mcp`), because that service allows few downloads. The copy contains nothing about you, and you can delete it at any time.
 - Your keys are stored by Claude Code in its credential store, not by the plugin. To remove them, uninstall the plugin, and delete the keys in the
   [API manager](https://api-manager.opentransportdata.swiss) if you no longer need them.
 

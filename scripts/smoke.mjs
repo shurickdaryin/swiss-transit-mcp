@@ -83,4 +83,5 @@ if (rows[0]) await call('track_journey', { journey_ref: rows[0].journey_ref, ope
 const train = rows.find((b) => /^(IC|IR|EC)/.test(b.line ?? ''));
 if (train) await call('train_formation', { train_number: train.train_number, stop: 'Zürich HB' });
 await call('disruptions', { limit: 2 });
-await call('disruptions', { limit: 2, include_planned: true });
+// Only 10 downloads an hour are allowed, so this one runs on request: --planned
+if (process.argv.includes('--planned')) await call('disruptions', { limit: 2, include_planned: true });

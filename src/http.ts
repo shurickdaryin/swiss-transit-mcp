@@ -1,4 +1,9 @@
-export class ApiError extends Error {}
+import { toLocal } from './time';
+
+export class ApiError extends Error {
+  /** Set when a rate limit is reached: asking again before this time is pointless. */
+  retryAt?: number;
+}
 
 /** GET/POST against opentransportdata.swiss with errors that tell the user what to fix. */
 export async function apiFetch(url: string, key: string | undefined, api: string, init: RequestInit = {}, timeoutMs = 25_000): Promise<Response> {
@@ -23,6 +28,12 @@ export async function apiFetch(url: string, key: string | undefined, api: string
       `${api} rejected the API key (HTTP ${res.status}). The key must be subscribed to this API at https://api-manager.opentransportdata.swiss.`,
     );
   }
-  if (res.status === 429) throw new ApiError(`${api} rate limit reached (HTTP 429). Most limits reset within a minute; planned works allow 10 downloads an hour and 48 a day.`);
+  if (res.status === 429) {
+    const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
+    const known = reset > Date.now() && reset < Date.now() + 25 * 3600_000;
+    const error = new ApiError(`${api} rate limit reached (HTTP 429). ${known ? `It resets at ${toLocal(new Date(reset).toISOString())}.` : 'Most limits reset within a minute.'}`);
+    if (known) error.retryAt = reset;
+    throw error;
+  }
   throw new ApiError(`${api} returned HTTP ${res.status}: ${body}`);
 }

@@ -74,7 +74,7 @@ export function parseDelivery(xml: string, kind: string): Node {
 // ---------- Places ----------
 
 export interface Place {
-  id?: string; name: string; type: string; lat?: number; lon?: number; modes?: string[]; match?: number; distance_m?: number;
+  id?: string; name: string; type: string; lat?: number; lon?: number; modes?: string[]; lines?: number; match?: number; distance_m?: number;
 }
 
 const STOP_ID = /^(ch:1:sloid:[\w:]+|\d{7})$/;
@@ -87,12 +87,29 @@ export function parsePlaces(delivery: Node): Place[] {
     const type = p.StopPlace || p.StopPoint ? 'stop' : p.Address ? 'address' : 'poi';
     const geo = p.GeoPosition;
     return prune({
+      lines: (p.Mode ?? []).length, // the API repeats a mode for each kind of service
       id, name: text(p.StopPlace?.StopPlaceName) ?? text(p.Name) ?? '?', type,
       lat: geo && Number(geo.Latitude), lon: geo && Number(geo.Longitude),
       modes: [...new Set((p.Mode ?? []).map((m: Node) => m.PtMode as string))].filter(Boolean) as string[],
       match: r.Probability && Number(r.Probability),
     });
   });
+}
+
+/**
+ * When a name exists in many towns, the API rates all of them nearly alike and lists "Port, Bellevue" before "Zürich, Bellevue".
+ * It gives no measure of importance, so among such stops those with trams or trains come first.
+ */
+export function rankByImportance(places: Place[], query: string): Place[] {
+  const top = places[0]?.match ?? 1;
+  if (top >= 0.9) return places; // the API is sure
+  const wanted = words(query).split(' ');
+  const weight = (p: Place) => {
+    const has = words(p.name).split(' ');
+    const alike = p.type === 'stop' && (p.match ?? 0) >= top - 0.06 && wanted.every((w) => has.includes(w));
+    return alike && p.modes?.some((m) => m === 'tram' || m === 'rail') ? 1 + (p.lines ?? 0) : 0;
+  };
+  return places.map((p) => ({ p, w: weight(p) })).sort((a, b) => b.w - a.w).map(({ p }) => p);
 }
 
 function metresBetween(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -136,7 +153,7 @@ export async function findPlaces(
   }
   const near = q.lat !== undefined && q.lon !== undefined;
   // Ask for many, so the nearest railway station is among them.
-  const wanted = near ? 100 : (q.limit ?? 5);
+  const wanted = near ? 100 : 40; // enough to find the important ones among many of the same name
   // With several types the API favours stops and may drop every sight, so ask for each type on its own.
   if (q.separate && (q.types?.length ?? 0) > 1) {
     const lists = await Promise.all(q.types!.map((t) => findPlaces(key, { ...q, types: [t] }, lang)));
@@ -145,7 +162,8 @@ export async function findPlaces(
   const types = (q.types?.length ? q.types : ['stop']).map((t) => `<Type>${t}</Type>`).join('');
   const places = parsePlaces(await ojp(key, 'LocationInformation',
     `<InitialInput>${input}</InitialInput><Restrictions>${types}<NumberOfResults>${wanted}</NumberOfResults><IncludePtModes>true</IncludePtModes></Restrictions>`, lang));
-  return near ? nearest(places, q.lat!, q.lon!, q.limit ?? 5, radius) : places.slice(0, q.limit ?? 5);
+  const sorted = near ? nearest(places, q.lat!, q.lon!, q.limit ?? 5, radius) : rankByImportance(places, q.query!).slice(0, q.limit ?? 5);
+  return sorted.map(({ lines: _lines, ...p }) => p);
 }
 
 export interface Resolved { xml: string; label: string; alternatives?: string[]; uncertain?: boolean }
@@ -231,9 +249,15 @@ export function parseCall(raw: Node, opts: { access?: boolean; id?: boolean; bri
   });
 }
 
+const OCCUPANCY: Record<string, string> = {
+  empty: 'nearly empty', manySeatsAvailable: 'many seats free', seatsAvailable: 'seats free', fewSeatsAvailable: 'few seats free',
+  standingAvailable: 'standing room only', standingRoomOnly: 'standing room only', crushedStandingRoomOnly: 'very crowded, little standing room',
+  full: 'full', notAcceptingPassengers: 'not taking passengers',
+};
+
 function occupancy(list: Node[] | undefined): string | undefined {
   const parts = (list ?? []).filter((o) => o?.OccupancyLevel && o.OccupancyLevel !== 'unknown')
-    .map((o) => `${o.FareClass === 'firstClass' ? '1st' : o.FareClass === 'secondClass' ? '2nd' : (o.FareClass ?? 'all')}: ${o.OccupancyLevel}`);
+    .map((o) => `${o.FareClass === 'firstClass' ? '1st class' : o.FareClass === 'secondClass' ? '2nd class' : 'all classes'}: ${OCCUPANCY[o.OccupancyLevel] ?? o.OccupancyLevel.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
   return parts.length ? parts.join(', ') : undefined;
 }
 
@@ -242,16 +266,16 @@ function operatorName(ref: string | undefined): string | undefined {
   return Object.hasOwn(names, code) ? (names as Record<string, string>)[code] : undefined;
 }
 
-/** Long-distance trains without a line number are known by their train number: "EC" -> "EC 17". */
-function lineName(name: string | undefined, train: string | undefined): string | undefined {
-  return name && train && /^(IC|ICE|ICN|EC|ECE|EN|IR|NJ|RJ|RJX|TGV)$/.test(name) ? `${name} ${train}` : name;
+/** Trains without a line number are known by their train number: "EC" -> "EC 17", and some night trains "S" -> "S 18013". */
+function lineName(name: string | undefined, train: string | undefined, rail: boolean): string | undefined {
+  return name && train && (/^(IC|ICE|ICN|EC|ECE|EN|IR|NJ|RJ|RJX|TGV)$/.test(name) || (rail && /^[A-Z]{1,4}$/.test(name))) ? `${name} ${train}` : name;
 }
 
 export function parseService(s: Node, attributes = false) {
   const mode = s?.Mode?.[0];
   const category = text(s?.ProductCategory?.ShortName) ?? text(mode?.ShortName);
   return prune({
-    line: lineName(text(s?.PublishedServiceName) ?? text(s?.PublishedLineName), s?.TrainNumber),
+    line: lineName(text(s?.PublishedServiceName) ?? text(s?.PublishedLineName), s?.TrainNumber, mode?.PtMode === 'rail'),
     // The API files cog railways (CC) under cable cars.
     mode: category === 'CC' ? 'rail' : mode?.PtMode as string | undefined,
     category,

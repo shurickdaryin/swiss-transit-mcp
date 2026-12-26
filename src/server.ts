@@ -6,7 +6,7 @@ import { rateLimit } from 'express-rate-limit';
 import icon from './icon.json';
 import { OwnerAuth, SCOPE } from './auth';
 import type { Env } from './env';
-import { FirestoreStore, MemoryStore } from './store';
+import { FirestoreFeedCache, FirestoreStore, MemoryStore } from './store';
 import { createServer } from './tools';
 
 const required = (name: string) => {
@@ -24,6 +24,7 @@ const env: Env = {
 const base = new URL(required('PUBLIC_URL'));
 const resource = new URL('/mcp', base);
 const store = process.env.STORE === 'memory' ? new MemoryStore() : new FirestoreStore();
+const cache = store instanceof FirestoreStore ? new FirestoreFeedCache(store.db) : undefined;
 const auth = new OwnerAuth(store, required('OWNER_PASSWORD'), resource, base.protocol === 'https:');
 
 const app = express();
@@ -43,7 +44,7 @@ app.post('/consent', rateLimit({ windowMs: 15 * 60_000, limit: 20, legacyHeaders
 const bearer = requireBearerAuth({ verifier: auth, requiredScopes: [SCOPE], resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(resource) });
 app.post('/mcp', bearer, express.json({ limit: '1mb' }), async (req, res) => {
   // Stateless: every tool call is independent, so instances can come and go.
-  const server = createServer(env, icons);
+  const server = createServer(env, { icons, cache });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { void transport.close(); void server.close(); });
   await server.connect(transport);

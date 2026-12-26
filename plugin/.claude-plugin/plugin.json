@@ -1,6 +1,6 @@
 {
   "name": "swiss-transit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Swiss public transport with live data from opentransportdata.swiss: trips, ticket prices, departures, disruptions, coach positions and GA travelcard validity. Unofficial; needs your own free API key.",
   "author": { "name": "Alexander Daryin", "url": "https://github.com/shurickdaryin" },
   "homepage": "https://github.com/shurickdaryin/swiss-transit-mcp",
