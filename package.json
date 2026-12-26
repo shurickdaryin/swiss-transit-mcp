@@ -10,8 +10,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "deploy": "bash scripts/deploy.sh",
-    "build:plugin": "node scripts/build-plugin.mjs",
-    "build:personal": "node scripts/build-personal-plugin.mjs"
+    "build:plugin": "node scripts/build-plugin.mjs"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",

@@ -52,9 +52,6 @@ More example questions and help with problems are in the [plugin README](plugin/
 
 In Claude: Settings > Connectors > Add custom connector, URL `https://<service-url>/mcp`, then enter the passphrase.
 
-Or upload it as a plugin: `npm run build:personal -- https://<service-url>` makes `dist/swiss-public-transport-personal.zip` for Claude's
-"Upload plugin" dialog. It holds your server's address, so do not share it.
-
 It uses Cloud Run (scales to zero, at most one instance), Firestore (collections `oauth`: hashed login tokens, `feeds`: the public list of planned works) and Secret Manager.
 
 ## Notes
