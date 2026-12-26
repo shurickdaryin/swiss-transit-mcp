@@ -37,7 +37,9 @@ Then ask, for example:
 
 To update, run `claude plugin update swiss-transit@swiss-transit-mcp`.
 
-**Privacy:** the plugin sends your searches (places, times, train numbers) and your key to opentransportdata.swiss and nowhere else. It stores nothing itself.
+More example questions and help with problems are in the [plugin README](plugin/README.md).
+
+**Privacy:** your searches and key go to opentransportdata.swiss and nowhere else. See the [privacy policy](PRIVACY.md).
 
 ## Your own server on Google Cloud
 
@@ -70,7 +72,7 @@ It is a guide, not a promise: check with the operator when it matters. Thurbo an
 
 ## Development
 
-`npm test` runs the tests. After changing `src/`, run `npm run build:plugin` and commit `plugin/server.mjs`; raise `version` in
+`npm test` runs the tests. After changing `src/`, run `npm run build:plugin` and commit the `plugin` folder; raise `version` in
 `plugin/.claude-plugin/plugin.json` so that users get the update. `node --env-file=.dev.vars scripts/smoke-local.mjs` calls every plugin tool with real keys.
 
 ## Licence

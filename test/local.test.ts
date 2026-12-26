@@ -1,7 +1,9 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
 it('the plugin server starts without keys and says what is missing', async () => {
@@ -11,11 +13,21 @@ it('the plugin server starts without keys and says what is missing', async () =>
   const result: any = await client.callTool({ name: 'find_stops', arguments: { query: 'Bern' } });
   expect(result.isError).toBe(true);
   expect(result.content[0].text).toMatch(/No API key is configured/);
+  const wrong: any = await client.callTool({ name: 'find_stops', arguments: { query: 'Bern', limit: 99 } });
+  expect(wrong.content[0].text).toMatch(/limit/); // validation messages survive the trimmed build
   await client.close();
 });
 
-it('the committed plugin server matches the source (else: npm run build:plugin)', async () => {
-  const committed = readFileSync('plugin/server.mjs', 'utf8');
-  const { outputFiles } = await build({ entryPoints: ['src/local.ts'], bundle: true, write: false, platform: 'node', format: 'esm', target: 'node22', legalComments: 'none' });
-  expect(committed.endsWith(outputFiles[0].text)).toBe(true);
-});
+it('the committed plugin matches the source (else: npm run build:plugin)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'plugin-'));
+  try {
+    execFileSync('node', ['scripts/build-plugin.mjs', dir]);
+    const list = (root: string) => ['server.mjs', 'THIRD_PARTY_NOTICES.txt', ...readdirSync(join(root, 'lib')).sort().map((f) => `lib/${f}`)];
+    expect(list('plugin')).toEqual(list(dir));
+    for (const f of list(dir)) {
+      const text = readFileSync(join(dir, f), 'utf8');
+      expect(readFileSync(join('plugin', f), 'utf8') === text, f).toBe(true);
+      expect(Buffer.byteLength(text), f).toBeLessThan(256 * 1024);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}, 30_000);
