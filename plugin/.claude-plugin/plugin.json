@@ -1,0 +1,40 @@
+{
+  "name": "swiss-transit",
+  "version": "1.0.0",
+  "description": "Swiss public transport with live data from opentransportdata.swiss: trips, departures, disruptions, coach positions and GA travelcard validity. Unofficial; needs your own free API key.",
+  "author": { "name": "Alexander Daryin", "url": "https://github.com/shurickdaryin" },
+  "homepage": "https://github.com/shurickdaryin/swiss-transit-mcp",
+  "repository": "https://github.com/shurickdaryin/swiss-transit-mcp",
+  "license": "MIT",
+  "keywords": ["switzerland", "public-transport", "timetable", "sbb", "mcp"],
+  "mcpServers": {
+    "swiss-transit": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"],
+      "env": {
+        "OTD_API_KEY": "${user_config.api_key}",
+        "OTD_SIRI_SX_PLAN_KEY": "${user_config.incidents_key}",
+        "OTD_SIRI_SX_REDUCED_PLAN_KEY": "${user_config.planned_works_key}",
+        "OTD_FORMATION_KEY": "${user_config.formation_key}"
+      }
+    }
+  },
+  "userConfig": {
+    "api_key": {
+      "type": "string", "title": "OJP 2.0 key", "sensitive": true, "required": true,
+      "description": "For trips and departures. Free from api-manager.opentransportdata.swiss. Also used for the other services if their keys are left empty."
+    },
+    "incidents_key": {
+      "type": "string", "title": "SIRI-SX unplanned key (optional)", "sensitive": true, "default": "",
+      "description": "For current disruptions."
+    },
+    "planned_works_key": {
+      "type": "string", "title": "SIRI-SX key (optional)", "sensitive": true, "default": "",
+      "description": "For planned works."
+    },
+    "formation_key": {
+      "type": "string", "title": "Train Formation key (optional)", "sensitive": true, "default": "",
+      "description": "For coach positions on the platform."
+    }
+  }
+}

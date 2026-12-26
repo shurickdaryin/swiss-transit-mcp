@@ -1,0 +1,12 @@
+{
+  "name": "swiss-transit-mcp",
+  "owner": { "name": "Alexander Daryin" },
+  "description": "Swiss public transport for Claude Code",
+  "plugins": [
+    {
+      "name": "swiss-transit",
+      "source": "./plugin",
+      "description": "Swiss public transport with live data from opentransportdata.swiss. Unofficial; needs your own free API key."
+    }
+  ]
+}

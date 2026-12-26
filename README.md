@@ -1,7 +1,14 @@
 # Swiss transit MCP
 
-A personal Claude connector for Swiss public transport, on Google Cloud Run, using
-[opentransportdata.swiss](https://opentransportdata.swiss).
+Swiss public transport for Claude, with live data from [opentransportdata.swiss](https://opentransportdata.swiss):
+trips, departures, disruptions, coach positions and where the GA travelcard is valid.
+
+This is an unofficial project. It is not affiliated with SBB, Alliance SwissPass, opentransportdata.swiss or Anthropic.
+
+There are two ways to use it, both with your own API keys:
+
+- **[Claude Code plugin](#claude-code-plugin):** runs on your computer. Start here.
+- **[Your own server](#your-own-server-on-google-cloud):** a connector for claude.ai, the mobile apps and ChatGPT, on your Google Cloud account.
 
 | Tool | Source |
 | --- | --- |
@@ -9,7 +16,30 @@ A personal Claude connector for Swiss public transport, on Google Cloud Run, usi
 | `disruptions` | SIRI-SX (cached 1 min; planned works 1 h) |
 | `train_formation` | Train Formation Service v2 (today only) |
 
-## Deploy
+## Claude Code plugin
+
+You need [Node.js](https://nodejs.org) 22 or later and a recent Claude Code (`claude update`).
+
+1. Register in the [API manager](https://api-manager.opentransportdata.swiss) (free) and subscribe to **OJP 2.0**. For disruptions
+   and coach positions, also subscribe to SIRI-SX, SIRI-SX unplanned and Train Formation. Each service may have its own key.
+2. In Claude Code, install the plugin:
+
+       /plugin install swiss-transit --marketplace shurickdaryin/swiss-transit-mcp
+
+3. Enter your keys when asked, or later with `/plugin configure swiss-transit@swiss-transit-mcp`. Only the OJP 2.0 key is required.
+   Claude Code keeps them in its credential store. Until that key is set, the tools do not appear.
+
+Then ask, for example:
+
+- "Next trains from Zürich HB to Zermatt, with platforms"
+- "Any disruptions around Olten?"
+- "Is the trip from Interlaken Ost to Mürren free with a GA?"
+
+To update, run `claude plugin update swiss-transit@swiss-transit-mcp`.
+
+**Privacy:** the plugin sends your searches (places, times, train numbers) and your key to opentransportdata.swiss and nowhere else. It stores nothing itself.
+
+## Your own server on Google Cloud
 
 1. In the [API manager](https://api-manager.opentransportdata.swiss) subscribe to OJP 2.0, SIRI-SX (both feeds) and Train Formation, and put the key(s) in `.dev.vars` (see `.dev.vars.example`).
 2. `gcloud auth login`
@@ -34,4 +64,17 @@ The rules in `src/ga-data.json` come from the official Alliance SwissPass scope 
 
     uvx --from pdfplumber python scripts/update-ga.py && npm test
 
-then redeploy. Trips after the end of the list's timetable year carry a warning until this is done.
+then run `npm run build:plugin` and redeploy. Trips after the end of the list's timetable year carry a warning until this is done.
+
+It is a guide, not a promise: check with the operator when it matters. Thurbo and replacement buses follow assumptions noted in `src/ga.ts`.
+
+## Development
+
+`npm test` runs the tests. After changing `src/`, run `npm run build:plugin` and commit `plugin/server.mjs`; raise `version` in
+`plugin/.claude-plugin/plugin.json` so that users get the update. `node --env-file=.dev.vars scripts/smoke-local.mjs` calls every plugin tool with real keys.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Packages bundled in the plugin are listed in [THIRD_PARTY_NOTICES.txt](plugin/THIRD_PARTY_NOTICES.txt).
+The data is not covered by it: timetable data, operator names and the sample responses in `test/fixtures` come from opentransportdata.swiss
+([terms](https://opentransportdata.swiss/en/terms-of-use/)), and the GA rules in `src/ga-data.json` from the list published by [Alliance SwissPass](https://www.allianceswisspass.ch/awb).
