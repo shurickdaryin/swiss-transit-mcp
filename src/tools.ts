@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getDisruptions } from './disruptions';
 import type { Env } from './env';
+import { FARE_TYPES, addFares } from './fare';
 import { getFormation } from './formation';
 import { gaSource } from './ga';
 import { ApiError } from './http';
@@ -23,9 +24,9 @@ async function answer(run: () => Promise<object>) {
   }
 }
 
-export function createServer(env: Env): McpServer {
+export function createServer(env: Env, icons?: { src: string; mimeType: string; sizes: string[] }[]): McpServer {
   const key = env.OTD_API_KEY;
-  const server = new McpServer({ name: 'swiss-transit', title: 'Swiss Public Transport', version: '1.0.0' }, {
+  const server = new McpServer({ name: 'swiss-transit', title: 'Swiss Public Transport', version: '1.1.0', icons }, {
     instructions:
       'Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). ' +
       'All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. ' +
@@ -49,7 +50,7 @@ export function createServer(env: Env): McpServer {
 
   server.registerTool('plan_trip', {
     title: 'Plan a trip',
-    description: 'Door-to-door or stop-to-stop connections with live delays, platforms, platform changes, expected occupancy where published, and disruptions on the route. Can also tell whether each leg is free with the GA travelcard.',
+    description: 'Door-to-door or stop-to-stop connections with live delays, platforms, platform changes, expected occupancy where published, and disruptions on the route. Can also give ticket prices, and tell whether each leg is free with the GA travelcard.',
     annotations,
     inputSchema: {
       from: z.string().describe(PLACE), to: z.string().describe(PLACE),
@@ -62,6 +63,7 @@ export function createServer(env: Env): McpServer {
       with_bike: z.boolean().default(false).describe('Only services that carry bicycles without restrictions'),
       wheelchair_info: z.boolean().default(false).describe('Show boarding accessibility per stop, and lift faults'),
       ga_check: z.boolean().default(false).describe('Show for each leg whether the Swiss GA travelcard (Generalabonnement) covers it. Set this when the user has a GA or asks about it.'),
+      fares: z.enum(FARE_TYPES).optional().describe('Show the ticket price of each trip: full (adult), half_fare (adult with a Half Fare travelcard, Halbtax) or child (6 to 15). Set this when the user asks what a trip costs. With a GA use ga_check instead. If it is unknown whether they have a Half Fare card, use full and say so.'),
       intermediate_stops: z.boolean().default(false), language,
     },
   }, (a) => answer(async () => {
@@ -78,17 +80,20 @@ export function createServer(env: Env): McpServer {
       '<UseRealtimeData>explanatory</UseRealtimeData>',
       a.max_transfers !== undefined ? `<TransferLimit>${a.max_transfers}</TransferLimit>` : '',
       a.fewest_transfers ? '<OptimisationMethod>minChanges</OptimisationMethod>' : '',
-      `<IncludeIntermediateStops>${a.intermediate_stops}</IncludeIntermediateStops>`,
+      // Without the stops on the way, the fare service has no price for most trips.
+      `<IncludeIntermediateStops>${a.intermediate_stops || !!a.fares}</IncludeIntermediateStops>`,
     ].join('');
     const delivery = await ojp(key, 'Trip',
       `<Origin><PlaceRef>${from.xml}</PlaceRef>${a.arrive_by ? '' : time}</Origin>` +
       `<Destination><PlaceRef>${to.xml}</PlaceRef>${a.arrive_by ? time : ''}</Destination>` +
       (via ? `<Via><ViaPoint>${via.xml}</ViaPoint></Via>` : '') + `<Params>${params}</Params>`, a.language);
-    const { trips, disruptions } = parseTrips(delivery, { stops: a.intermediate_stops, access: a.wheelchair_info, ga: a.ga_check },
+    const { trips: found, disruptions, xml } = parseTrips(delivery, { stops: a.intermediate_stops, access: a.wheelchair_info, ga: a.ga_check },
       { at: toLocal(at)!, arriveBy: a.arrive_by, results: a.results });
+    const { trips, fare_info } = a.fares && found.length ? await addFares(env, found, xml, a.fares) : { trips: found, fare_info: undefined };
     return prune({
       interpreted: prune({ from: view(from), to: view(to), via: via && view(via) }),
       trips: trips.length ? trips : 'No connection found for these criteria.', disruptions,
+      fare_info,
       ga_source: a.ga_check && trips.length ? prune(gaSource(trips.flatMap((t: { departure?: string }) => t.departure ?? []))) : undefined,
     });
   }));

@@ -36,7 +36,7 @@ sync_secret() { # name id value
   gcloud secrets add-iam-policy-binding "$2" --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null
 }
 SECRETS=""; PIDS=""
-for NAME in OTD_API_KEY OTD_SIRI_SX_PLAN_KEY OTD_SIRI_SX_REDUCED_PLAN_KEY OTD_FORMATION_KEY OWNER_PASSWORD; do
+for NAME in OTD_API_KEY OTD_SIRI_SX_PLAN_KEY OTD_SIRI_SX_REDUCED_PLAN_KEY OTD_FORMATION_KEY OTD_FARE_KEY OWNER_PASSWORD; do
   VALUE=$(value "$NAME"); [ -n "$VALUE" ] || continue
   ID="$SERVICE-$(echo "$NAME" | tr 'A-Z_' 'a-z-')"
   sync_secret "$NAME" "$ID" "$VALUE" & PIDS="$PIDS $!"

@@ -15,6 +15,8 @@ const LISTS = new Set([
   'SummaryText', 'ReasonText', 'DescriptionText', 'ConsequenceText', 'RecommendationText', 'DurationText',
 ]);
 
+export const parseXml = (xml: string): Node => parser.parse(xml);
+
 const parser = new XMLParser({
   removeNSPrefix: true, ignoreAttributes: true, parseTagValue: false, isArray: (name) => LISTS.has(name),
 });
@@ -28,20 +30,21 @@ export function prune<T extends object>(obj: T): T {
   ) as T;
 }
 
-function text(node: Node): string | undefined {
+export function text(node: Node): string | undefined {
   const t = node?.Text ?? node;
   const value = Array.isArray(t) ? t[0] : t;
   return typeof value === 'string' ? value : undefined;
 }
 
-export async function ojp(key: string, kind: 'LocationInformation' | 'Trip' | 'StopEvent' | 'TripInfo', body: string, lang: string) {
-  const now = new Date().toISOString();
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+export const ojpEnvelope = (requests: string, lang: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0"><OJPRequest><siri:ServiceRequest>
 <siri:ServiceRequestContext><siri:Language>${lang}</siri:Language></siri:ServiceRequestContext>
-<siri:RequestTimestamp>${now}</siri:RequestTimestamp><siri:RequestorRef>swiss-transit-mcp</siri:RequestorRef>
-<OJP${kind}Request><siri:RequestTimestamp>${now}</siri:RequestTimestamp>${body}</OJP${kind}Request>
+<siri:RequestTimestamp>${new Date().toISOString()}</siri:RequestTimestamp><siri:RequestorRef>swiss-transit-mcp</siri:RequestorRef>
+${requests}
 </siri:ServiceRequest></OJPRequest></OJP>`;
+
+export async function ojp(key: string, kind: 'LocationInformation' | 'Trip' | 'StopEvent' | 'TripInfo', body: string, lang: string) {
+  const xml = ojpEnvelope(`<OJP${kind}Request><siri:RequestTimestamp>${new Date().toISOString()}</siri:RequestTimestamp>${body}</OJP${kind}Request>`, lang);
   const res = await apiFetch(ENDPOINT, key, 'OJP 2.0', {
     method: 'POST', body: xml, headers: { 'Content-Type': 'application/xml' },
   });
@@ -52,6 +55,12 @@ export function parseDelivery(xml: string, kind: string): Node {
   const service = parser.parse(xml)?.OJP?.OJPResponse?.ServiceDelivery;
   const delivery = service?.[`OJP${kind}Delivery`];
   if (!delivery) throw new ApiError(`OJP returned no ${kind} result: ${JSON.stringify(service?.ErrorCondition ?? 'empty response').slice(0, 300)}`);
+  if (kind === 'Trip') {
+    // The fare service wants each trip back exactly as it was sent.
+    const results = (delivery.TripResult ?? []).filter((r: Node) => r.Trip);
+    const raw = xml.match(/<Trip>[\s\S]*?<\/Trip>/g) ?? [];
+    if (raw.length === results.length) results.forEach((r: Node, i: number) => { r.xml = raw[i]; });
+  }
   const error = delivery.ErrorCondition?.[0];
   const hasResult = delivery.PlaceResult || delivery.TripResult || delivery.StopEventResult || delivery.TripInfoResult;
   if (error && !hasResult) {
@@ -332,7 +341,7 @@ export function parseTrips(delivery: Node, opts: TripOptions = { stops: false, a
   const parsed = (delivery.TripResult ?? []).filter((r: Node) => r.Trip).map((r: Node) => {
     const t = r.Trip;
     const legs = (t.Leg ?? []).map((l: Node) => parseLeg(l, opts));
-    return { raw: t, trip: prune({
+    return { raw: t, xml: r.xml as string | undefined, trip: prune({
       departure: toLocal(t.StartTime), arrival: toLocal(t.EndTime),
       minutes: durationMinutes(t.Duration), transfers: Number(t.Transfers ?? 0),
       cancelled: t.Cancelled === 'true', not_feasible: t.Infeasible === 'true',
@@ -356,7 +365,7 @@ export function parseTrips(delivery: Node, opts: TripOptions = { stops: false, a
     // With trips left out, a notice that no remaining leg refers to belongs to one of those.
     return legs.length || trips.length === all.length ? [prune({ text: s.text, legs })] : [];
   });
-  return { trips, disruptions };
+  return { trips, disruptions, xml: trips.map((t: Node) => parsed.find((p: Node) => p.trip === t)?.xml as string | undefined) };
 }
 
 export function parseStopEvents(delivery: Node, opts: { onward: boolean; access: boolean; arrivals?: boolean } = { onward: false, access: false }) {

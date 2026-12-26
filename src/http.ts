@@ -7,13 +7,17 @@ export async function apiFetch(url: string, key: string | undefined, api: string
   headers.set('Authorization', `Bearer ${key}`);
   headers.set('User-Agent', 'swiss-transit-mcp/1.0');
   let res: Response;
+  const send = () => fetch(url, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
   try {
-    res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
+    // The API sometimes closes a kept-open connection just as it is reused. Every call only reads, so trying again is safe.
+    res = await send().catch((error) => { if (error?.name === 'TimeoutError') throw error; return send(); });
   } catch (error) {
     throw new ApiError(`${api} did not respond: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (res.ok) return res;
-  const body = (await res.text()).slice(0, 300);
+  const full = await res.text();
+  // OJP errors are long XML with the reason near the end.
+  const body = (/ErrorText>([^<]+)</.exec(full)?.[1] ?? full).slice(0, 300);
   if (res.status === 401 || res.status === 403) {
     throw new ApiError(
       `${api} rejected the API key (HTTP ${res.status}). The key must be subscribed to this API at https://api-manager.opentransportdata.swiss.`,

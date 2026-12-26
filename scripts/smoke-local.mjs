@@ -13,6 +13,7 @@ const call = async (name, args) => {
 };
 await call('find_stops', { query: 'Bern', limit: 1 });
 await call('plan_trip', { from: 'Bern', to: 'Zermatt', results: 1, ga_check: true });
+await call('plan_trip', { from: 'Bern', to: 'Zürich HB', results: 1, fares: 'half_fare' });
 const { board = [] } = await call('stop_board', { stop: 'Zürich HB', modes: ['rail'], limit: 12 });
 if (board[0]) await call('track_journey', { journey_ref: board[0].journey_ref, operating_day: board[0].operating_day });
 const train = board.find((b) => /^(IC|IR|EC)/.test(b.line ?? ''));

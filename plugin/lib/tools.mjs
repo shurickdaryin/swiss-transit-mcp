@@ -12,17 +12,22 @@ async function apiFetch(url, key, api, init = {}, timeoutMs = 25e3) {
 	headers.set("Authorization", `Bearer ${key}`);
 	headers.set("User-Agent", "swiss-transit-mcp/1.0");
 	let res;
+	const send = () => fetch(url, {
+		...init,
+		headers,
+		signal: AbortSignal.timeout(timeoutMs)
+	});
 	try {
-		res = await fetch(url, {
-			...init,
-			headers,
-			signal: AbortSignal.timeout(timeoutMs)
+		res = await send().catch((error) => {
+			if (error?.name === "TimeoutError") throw error;
+			return send();
 		});
 	} catch (error) {
 		throw new ApiError(`${api} did not respond: ${error instanceof Error ? error.message : String(error)}`);
 	}
 	if (res.ok) return res;
-	const body = (await res.text()).slice(0, 300);
+	const full = await res.text();
+	const body = (/ErrorText>([^<]+)</.exec(full)?.[1] ?? full).slice(0, 300);
 	if (res.status === 401 || res.status === 403) throw new ApiError(`${api} rejected the API key (HTTP ${res.status}). The key must be subscribed to this API at https://api-manager.opentransportdata.swiss.`);
 	if (res.status === 429) throw new ApiError(`${api} rate limit reached (HTTP 429). Most limits reset within a minute; planned works allow 10 downloads an hour and 48 a day.`);
 	throw new ApiError(`${api} returned HTTP ${res.status}: ${body}`);
@@ -380,13 +385,7 @@ function text(node) {
 	return typeof value === "string" ? value : void 0;
 }
 async function ojp(key, kind, body, lang) {
-	const now = (/* @__PURE__ */ new Date()).toISOString();
-	const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0"><OJPRequest><siri:ServiceRequest>
-<siri:ServiceRequestContext><siri:Language>${lang}</siri:Language></siri:ServiceRequestContext>
-<siri:RequestTimestamp>${now}</siri:RequestTimestamp><siri:RequestorRef>swiss-transit-mcp</siri:RequestorRef>
-<OJP${kind}Request><siri:RequestTimestamp>${now}</siri:RequestTimestamp>${body}</OJP${kind}Request>
-</siri:ServiceRequest></OJPRequest></OJP>`;
+	const xml = ojpEnvelope(`<OJP${kind}Request><siri:RequestTimestamp>${(/* @__PURE__ */ new Date()).toISOString()}</siri:RequestTimestamp>${body}</OJP${kind}Request>`, lang);
 	return parseDelivery(await (await apiFetch(ENDPOINT, key, "OJP 2.0", {
 		method: "POST",
 		body: xml,
@@ -397,6 +396,13 @@ function parseDelivery(xml, kind) {
 	const service = parser.parse(xml)?.OJP?.OJPResponse?.ServiceDelivery;
 	const delivery = service?.[`OJP${kind}Delivery`];
 	if (!delivery) throw new ApiError(`OJP returned no ${kind} result: ${JSON.stringify(service?.ErrorCondition ?? "empty response").slice(0, 300)}`);
+	if (kind === "Trip") {
+		const results = (delivery.TripResult ?? []).filter((r) => r.Trip);
+		const raw = xml.match(/<Trip>[\s\S]*?<\/Trip>/g) ?? [];
+		if (raw.length === results.length) results.forEach((r, i) => {
+			r.xml = raw[i];
+		});
+	}
 	const error = delivery.ErrorCondition?.[0];
 	const hasResult = delivery.PlaceResult || delivery.TripResult || delivery.StopEventResult || delivery.TripInfoResult;
 	if (error && !hasResult) {
@@ -650,6 +656,7 @@ function parseTrips(delivery, opts = {
 		const legs = (t.Leg ?? []).map((l) => parseLeg(l, opts));
 		return {
 			raw: t,
+			xml: r.xml,
 			trip: prune({
 				departure: toLocal(t.StartTime),
 				arrival: toLocal(t.EndTime),
@@ -682,7 +689,8 @@ function parseTrips(delivery, opts = {
 				text: s.text,
 				legs
 			})] : [];
-		})
+		}),
+		xml: trips.map((t) => parsed.find((p) => p.trip === t)?.xml)
 	};
 }
 function parseStopEvents(delivery, opts = {
@@ -712,7 +720,7 @@ function parseTripInfo(delivery) {
 		disruptions: parseSituations(delivery.TripInfoResponseContext).map((s) => s.text)
 	});
 }
-var ENDPOINT, LISTS, parser, esc, STOP_ID, COORDS, apiRadius, words, MIN_MATCH, ACCESS;
+var ENDPOINT, LISTS, parseXml, parser, esc, ojpEnvelope, STOP_ID, COORDS, apiRadius, words, MIN_MATCH, ACCESS;
 function init_ojp() {
 	return (init_ojp = __esmMin((() => {
 		init_XMLParser();
@@ -745,6 +753,7 @@ function init_ojp() {
 			"RecommendationText",
 			"DurationText"
 		]);
+		parseXml = (xml) => parser.parse(xml);
 		parser = new XMLParser({
 			removeNSPrefix: true,
 			ignoreAttributes: true,
@@ -752,6 +761,12 @@ function init_ojp() {
 			isArray: (name) => LISTS.has(name)
 		});
 		esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+		ojpEnvelope = (requests, lang) => `<?xml version="1.0" encoding="UTF-8"?>
+<OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0"><OJPRequest><siri:ServiceRequest>
+<siri:ServiceRequestContext><siri:Language>${lang}</siri:Language></siri:ServiceRequestContext>
+<siri:RequestTimestamp>${(/* @__PURE__ */ new Date()).toISOString()}</siri:RequestTimestamp><siri:RequestorRef>swiss-transit-mcp</siri:RequestorRef>
+${requests}
+</siri:ServiceRequest></OJPRequest></OJP>`;
 		STOP_ID = /^(ch:1:sloid:[\w:]+|\d{7})$/;
 		COORDS = /^\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*$/;
 		/** The API measures its circle on a Mercator map: at 47° north, 800 reaches only 540 real metres. */
@@ -766,6 +781,98 @@ function init_ojp() {
 			PLATFORM_NOT_WHEELCHAIR_ACCESSIBLE: "not wheelchair accessible",
 			ALTERNATIVE_TRANSPORT: "alternative transport provided"
 		};
+	})))();
+}
+
+// src/fare.ts
+function fareRequest(trips, type) {
+	const now = (/* @__PURE__ */ new Date()).toISOString();
+	const params = `<Params><FareAuthorityFilter>NOVA-NoDiscount</FareAuthorityFilter><Traveller><Age>${type === "child" ? 10 : 30}</Age><PassengerCategory>Adult</PassengerCategory><EntitlementProducts>${type === "half_fare" ? "<EntitlementProduct><FareAuthorityRef>ch:1:NOVA</FareAuthorityRef><EntitlementProductRef>HTA</EntitlementProductRef><EntitlementProductName>Halbtax-Abonnement</EntitlementProductName></EntitlementProduct>" : ""}</EntitlementProducts></Traveller></Params>`;
+	return ojpEnvelope(trips.map((trip) => `<OJPFareRequest><siri:RequestTimestamp>${now}</siri:RequestTimestamp><TripFareRequest>${trip}</TripFareRequest>${params}</OJPFareRequest>`).join(""), "de");
+}
+/** Prices by trip ID. Trips without a price are missing. */
+function parseFares(xml) {
+	const fares = /* @__PURE__ */ new Map();
+	for (const delivery of list(parseXml(xml)?.OJP?.OJPResponse?.ServiceDelivery?.OJPFareDelivery)) for (const result of list(delivery.FareResult)) {
+		const best = {};
+		for (const p of list(result.TripFareResult).flatMap((r) => list(r.FareProduct))) {
+			const price = Number(p.Price);
+			const cls = text(p.FareClass)?.trim();
+			if (!cls || p.Currency !== "CHF" || !(price > 0)) continue;
+			if (!best[cls] || price < best[cls].price) best[cls] = {
+				price,
+				name: text(p.FareProductName)
+			};
+		}
+		const { secondClass: second, firstClass: first } = best;
+		if (result.Id && (second || first)) fares.set(String(result.Id), prune({
+			second_class: second?.price,
+			first_class: first?.price,
+			ticket: second?.name ?? first?.name
+		}));
+	}
+	return fares;
+}
+/** Adds a price to each trip. A failing fare service must not cost the user the connections. */
+async function addFares(env, trips, xml, type) {
+	const usable = xml.filter((x) => !!x && !!tripId(x));
+	let fares = /* @__PURE__ */ new Map();
+	let problem;
+	if (!usable.length) problem = "Prices could not be requested for these trips.";
+	else try {
+		fares = parseFares(await (await apiFetch("https://api.opentransportdata.swiss/ojpfare/", env.OTD_FARE_KEY || env.OTD_API_KEY, "OJPFare (ticket prices)", {
+			method: "POST",
+			body: fareRequest(usable, type),
+			headers: { "Content-Type": "application/xml" }
+		})).text());
+	} catch (error) {
+		if (!(error instanceof ApiError)) throw error;
+		if (!/no valid NOVA response|No pricable/i.test(error.message)) problem = error.message;
+	}
+	const priced = trips.map((trip, i) => {
+		const { legs, ...rest } = trip;
+		const fare = fares.get(tripId(xml[i] ?? ""));
+		return {
+			...rest,
+			...problem ? {} : { fare: fare ? completeFare(fare, legs, xml[i]) : "no price available" },
+			legs
+		};
+	});
+	return {
+		trips: priced,
+		fare_info: problem ? { problem } : {
+			for: LABEL[type],
+			currency: "CHF, one way",
+			note: "Normal ticket price, not binding. Supersaver tickets or a day pass can be cheaper; check in the SBB app before buying." + (priced.some((t) => typeof t.fare === "string") ? " There is usually no price for trips that start or end abroad or have already left." : "")
+		}
+	};
+}
+function completeFare(fare, legs, xml) {
+	const rides = legs.filter((l) => l.from?.stop);
+	const { first_class, ...rest } = fare;
+	return prune({
+		...rest,
+		first_class: rides.every((l) => l.mode === "bus" || l.mode === "tram") && fare.second_class ? void 0 : first_class,
+		note: /demandAndResponseBus|internationalCoach/.test(xml) ? "Does not include the on-demand bus or long-distance coach." : void 0
+	});
+}
+var FARE_TYPES, LABEL, list, tripId;
+function init_fare() {
+	return (init_fare = __esmMin((() => {
+		init_http();
+		init_ojp();
+		FARE_TYPES = [
+			"full",
+			"half_fare",
+			"child"
+		];
+		LABEL = {
+			full: "one adult without a travelcard",
+			half_fare: "one adult with a Half Fare travelcard",
+			child: "one child aged 6 to 15 without a travelcard"
+		};
+		list = (x) => x === void 0 ? [] : Array.isArray(x) ? x : [x];
+		tripId = (xml) => /<Id>([^<]+)<\/Id>/.exec(xml)?.[1] ?? "";
 	})))();
 }
 
@@ -932,12 +1039,13 @@ async function answer(run) {
 		};
 	}
 }
-function createServer(env) {
+function createServer(env, icons) {
 	const key = env.OTD_API_KEY;
 	const server = new McpServer({
 		name: "swiss-transit",
 		title: "Swiss Public Transport",
-		version: "1.0.0"
+		version: "1.1.0",
+		icons
 	}, { instructions: "Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. If an \"interpreted\" place is marked uncertain, or has alternatives, check it is what the user meant before relying on the result." });
 	server.registerTool("find_stops", {
 		title: "Find stops",
@@ -967,7 +1075,7 @@ function createServer(env) {
 	}, a.language) })));
 	server.registerTool("plan_trip", {
 		title: "Plan a trip",
-		description: "Door-to-door or stop-to-stop connections with live delays, platforms, platform changes, expected occupancy where published, and disruptions on the route. Can also tell whether each leg is free with the GA travelcard.",
+		description: "Door-to-door or stop-to-stop connections with live delays, platforms, platform changes, expected occupancy where published, and disruptions on the route. Can also give ticket prices, and tell whether each leg is free with the GA travelcard.",
 		annotations,
 		inputSchema: {
 			from: string().describe(PLACE),
@@ -982,6 +1090,7 @@ function createServer(env) {
 			with_bike: boolean().default(false).describe("Only services that carry bicycles without restrictions"),
 			wheelchair_info: boolean().default(false).describe("Show boarding accessibility per stop, and lift faults"),
 			ga_check: boolean().default(false).describe("Show for each leg whether the Swiss GA travelcard (Generalabonnement) covers it. Set this when the user has a GA or asks about it."),
+			fares: _enum(FARE_TYPES).optional().describe("Show the ticket price of each trip: full (adult), half_fare (adult with a Half Fare travelcard, Halbtax) or child (6 to 15). Set this when the user asks what a trip costs. With a GA use ga_check instead. If it is unknown whether they have a Half Fare card, use full and say so."),
 			intermediate_stops: boolean().default(false),
 			language
 		}
@@ -1000,10 +1109,10 @@ function createServer(env) {
 			"<UseRealtimeData>explanatory</UseRealtimeData>",
 			a.max_transfers !== void 0 ? `<TransferLimit>${a.max_transfers}</TransferLimit>` : "",
 			a.fewest_transfers ? "<OptimisationMethod>minChanges</OptimisationMethod>" : "",
-			`<IncludeIntermediateStops>${a.intermediate_stops}</IncludeIntermediateStops>`
+			`<IncludeIntermediateStops>${a.intermediate_stops || !!a.fares}</IncludeIntermediateStops>`
 		].join("");
 		const delivery = await ojp(key, "Trip", `<Origin><PlaceRef>${from.xml}</PlaceRef>${a.arrive_by ? "" : time}</Origin><Destination><PlaceRef>${to.xml}</PlaceRef>${a.arrive_by ? time : ""}</Destination>` + (via ? `<Via><ViaPoint>${via.xml}</ViaPoint></Via>` : "") + `<Params>${params}</Params>`, a.language);
-		const { trips, disruptions } = parseTrips(delivery, {
+		const { trips: found, disruptions, xml } = parseTrips(delivery, {
 			stops: a.intermediate_stops,
 			access: a.wheelchair_info,
 			ga: a.ga_check
@@ -1012,6 +1121,10 @@ function createServer(env) {
 			arriveBy: a.arrive_by,
 			results: a.results
 		});
+		const { trips, fare_info } = a.fares && found.length ? await addFares(env, found, xml, a.fares) : {
+			trips: found,
+			fare_info: void 0
+		};
 		return prune({
 			interpreted: prune({
 				from: view(from),
@@ -1020,6 +1133,7 @@ function createServer(env) {
 			}),
 			trips: trips.length ? trips : "No connection found for these criteria.",
 			disruptions,
+			fare_info,
 			ga_source: a.ga_check && trips.length ? prune(gaSource(trips.flatMap((t) => t.departure ?? []))) : void 0
 		});
 	}));
@@ -1102,6 +1216,7 @@ function init_tools() {
 		init_mcp();
 		init_schemas();
 		init_disruptions();
+		init_fare();
 		init_formation();
 		init_ga();
 		init_http();

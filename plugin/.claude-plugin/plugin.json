@@ -1,7 +1,7 @@
 {
   "name": "swiss-transit",
-  "version": "1.0.1",
-  "description": "Swiss public transport with live data from opentransportdata.swiss: trips, departures, disruptions, coach positions and GA travelcard validity. Unofficial; needs your own free API key.",
+  "version": "1.1.0",
+  "description": "Swiss public transport with live data from opentransportdata.swiss: trips, ticket prices, departures, disruptions, coach positions and GA travelcard validity. Unofficial; needs your own free API key.",
   "author": { "name": "Alexander Daryin", "url": "https://github.com/shurickdaryin" },
   "homepage": "https://github.com/shurickdaryin/swiss-transit-mcp",
   "repository": "https://github.com/shurickdaryin/swiss-transit-mcp",
@@ -15,7 +15,8 @@
         "OTD_API_KEY": "${user_config.api_key}",
         "OTD_SIRI_SX_PLAN_KEY": "${user_config.incidents_key}",
         "OTD_SIRI_SX_REDUCED_PLAN_KEY": "${user_config.planned_works_key}",
-        "OTD_FORMATION_KEY": "${user_config.formation_key}"
+        "OTD_FORMATION_KEY": "${user_config.formation_key}",
+        "OTD_FARE_KEY": "${user_config.fare_key}"
       }
     }
   },
@@ -35,6 +36,10 @@
     "formation_key": {
       "type": "string", "title": "Train Formation key (optional)", "sensitive": true, "default": "",
       "description": "For coach positions on the platform."
+    },
+    "fare_key": {
+      "type": "string", "title": "OJPFare key (optional)", "sensitive": true, "default": "",
+      "description": "For ticket prices."
     }
   }
 }

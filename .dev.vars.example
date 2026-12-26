@@ -6,5 +6,7 @@ OTD_SIRI_SX_PLAN_KEY=
 OTD_SIRI_SX_REDUCED_PLAN_KEY=
 # Train Formation Service
 OTD_FORMATION_KEY=
+# OJPFare (ticket prices)
+OTD_FARE_KEY=
 # Passphrase typed on the consent page when connecting Claude (use a long random one)
 OWNER_PASSWORD=

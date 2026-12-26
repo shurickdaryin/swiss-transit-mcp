@@ -7,7 +7,8 @@ computer. Its author, Alexander Daryin, operates no server for it and receives n
 
 ## What the plugin uses
 
-- **What you look up:** the places, addresses, coordinates, times and train numbers that Claude passes to its tools.
+- **What you look up:** the places, addresses, coordinates, times and train numbers that Claude passes to its tools. If you ask for
+  prices, also whether to price for an adult, a Half Fare card or a child.
 - **Your API keys** for opentransportdata.swiss.
 
 It does not read your files, your location or the rest of your conversation.

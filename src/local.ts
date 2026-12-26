@@ -13,6 +13,7 @@ const env: Env = {
   OTD_SIRI_SX_PLAN_KEY: read('OTD_SIRI_SX_PLAN_KEY'),
   OTD_SIRI_SX_REDUCED_PLAN_KEY: read('OTD_SIRI_SX_REDUCED_PLAN_KEY'),
   OTD_FORMATION_KEY: read('OTD_FORMATION_KEY'),
+  OTD_FARE_KEY: read('OTD_FARE_KEY'),
 };
 
 await createServer(env).connect(new StdioServerTransport()); // stdout belongs to the protocol: log only to stderr
