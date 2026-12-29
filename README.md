@@ -48,7 +48,7 @@ More example questions and help with problems are in the [plugin README](plugin/
 1. In the [API manager](https://api-manager.opentransportdata.swiss) subscribe to OJP 2.0, SIRI-SX (both feeds), Train Formation and OJPFare, and put the key(s) in `.dev.vars` (see `.dev.vars.example`).
 2. `gcloud auth login`
 3. `PROJECT=<project-id> npm run deploy`. Safe to run again after any change; it also updates the secrets.
-4. `OWNER_PASSWORD=... node scripts/smoke.mjs https://<service-url>` checks the live server.
+4. `node --env-file=.dev.vars scripts/smoke.mjs https://<service-url>` checks the live server. Do not type the passphrase on the command line, where the shell history keeps it.
 
 In Claude: Settings > Connectors > Add custom connector, URL `https://<service-url>/mcp`, then enter the passphrase.
 

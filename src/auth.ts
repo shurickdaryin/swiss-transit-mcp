@@ -40,6 +40,8 @@ export class OwnerAuth implements OAuthServerProvider {
   }
 
   async authorize(client: OAuthClientInformationFull, params: AuthorizationParams, res: Response) {
+    // Registrations last over a year, so an older one may hold an address that is no longer allowed. Answer here: do not redirect to it.
+    if (!isAllowedRedirect(params.redirectUri)) { res.status(400).type('text').send('This app may not connect to this server. Remove the connector and add it again.'); return; }
     this.checkResource(params.resource);
     if (params.scopes?.some((s) => s && s !== SCOPE)) throw new InvalidScopeError(`The only scope is ${SCOPE}`);
     const handle = secret(), browser = secret();
@@ -48,7 +50,7 @@ export class OwnerAuth implements OAuthServerProvider {
       codeChallenge: params.codeChallenge, state: params.state, browser: sha(browser),
     };
     await this.store.put(`pending_${sha(handle)}`, pending, 10 * MINUTE);
-    // Ties the form to this browser, so nobody can hand the owner a prepared consent form.
+    // Ties the form to this browser, so nobody can hand the owner a prepared consent form. A prepared link still opens one, hence the warning on the page.
     res.cookie(this.cookie, browser, { httpOnly: true, secure: this.secureCookies, sameSite: 'lax', path: '/', maxAge: 10 * MINUTE * 1000 });
     this.page(res, pending, handle);
   }
@@ -56,7 +58,8 @@ export class OwnerAuth implements OAuthServerProvider {
   private get cookie() { return this.secureCookies ? '__Host-consent' : 'consent'; }
 
   private page(res: Response, p: Pending, handle: string, failed = false) {
-    const host = new URL(p.redirectUri).hostname;
+    const { origin, pathname, hostname } = new URL(p.redirectUri);
+    const account = hostname === 'chatgpt.com' ? 'a ChatGPT account' : 'a Claude account';
     const local = isLoopback(p.redirectUri);
     res.status(failed ? 401 : 200).set({
       'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
@@ -66,8 +69,8 @@ export class OwnerAuth implements OAuthServerProvider {
 <style>body{font:16px/1.5 system-ui;max-width:26rem;margin:12vh auto;padding:0 1rem;color-scheme:light dark}
 input{width:100%;box-sizing:border-box;padding:.6rem;font:inherit}button{padding:.6rem 1.2rem;font:inherit}.err{color:#d33}</style>
 <h1>Connect Swiss transit</h1>
-<p><strong>${escape(p.clientName)}</strong> (unverified name) wants to look up Swiss public transport data. Access is sent to <strong>${escape(host)}</strong>.</p>
-${local ? '<p><strong>This sends access to an app on your computer.</strong> Continue only if you just started this yourself.</p>' : ''}
+<p><strong>${escape(p.clientName)}</strong> (unverified name) wants to look up Swiss public transport data. Access is sent to <strong style="overflow-wrap:anywhere">${escape(origin + pathname)}</strong>.</p>
+<p><strong>This gives access to ${local ? 'an app on your computer' : account}.</strong> Continue only if you just started this yourself${local ? '' : ', in your own account'}. If someone sent you a link to this page, choose Deny.</p>
 ${failed ? '<p class="err" role="alert">That passphrase is not right. Try again.</p>' : ''}
 <form method="post" action="/consent"><input type="hidden" name="handle" value="${escape(handle)}">
 <p><label>Passphrase<input type="password" name="password" autocomplete="current-password" autofocus></label></p>

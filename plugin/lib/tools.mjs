@@ -340,7 +340,7 @@ function init_disruptions() {
 
 // src/ga.ts
 /** "Romanshorn Autoquai" -> "romanshorn", "St. Gallen, Bahnhof" -> "st. gallen" */
-function place(name) {
+function place$1(name) {
 	const town = fold(name).split(",")[0].trim();
 	const prefix = /^(st\.?|ste\.?|la|le|les|bad|san|sankt)[ -]/.exec(town)?.[0] ?? "";
 	return prefix + town.slice(prefix.length).split(/[ (/]/)[0];
@@ -348,7 +348,7 @@ function place(name) {
 function namesLeg(row, leg) {
 	const number = /^(?:linie|ligne) (\w+)/i.exec(row)?.[1];
 	if (number) return number === leg.line;
-	const [a, b] = [place(leg.from), place(leg.to)];
+	const [a, b] = [place$1(leg.from), place$1(leg.to)];
 	return a !== b && row.split(/ ?\/ /).some((part) => mentions(part, a) && mentions(part, b));
 }
 /** Is the GA valid on this leg? Anything the official list does not settle is "check", never a guess. */
@@ -556,14 +556,15 @@ async function findPlaces(key, q, lang) {
 	else throw new Error("Give either a name (query) or both lat and lon.");
 	const near = q.lat !== void 0 && q.lon !== void 0;
 	const wanted = near ? 100 : 40;
-	if (q.separate && (q.types?.length ?? 0) > 1) {
-		const lists = await Promise.all(q.types.map((t) => findPlaces(key, {
+	const kinds = [...new Set(q.types)];
+	if (q.separate && kinds.length > 1) {
+		const lists = await Promise.all(kinds.map((t) => findPlaces(key, {
 			...q,
 			types: [t]
 		}, lang)));
 		return near ? nearest(lists.flat(), q.lat, q.lon, q.limit ?? 5, radius) : interleave(lists).slice(0, q.limit ?? 5);
 	}
-	const types = (q.types?.length ? q.types : ["stop"]).map((t) => `<Type>${t}</Type>`).join("");
+	const types = (kinds.length ? kinds : ["stop"]).map((t) => `<Type>${t}</Type>`).join("");
 	const places = parsePlaces(await ojp(key, "LocationInformation", `<InitialInput>${input}</InitialInput><Restrictions>${types}<NumberOfResults>${wanted}</NumberOfResults><IncludePtModes>true</IncludePtModes></Restrictions>`, lang));
 	return (near ? nearest(places, q.lat, q.lon, q.limit ?? 5, radius) : rankByImportance(places, q.query).slice(0, q.limit ?? 5)).map(({ lines: _lines, ...p }) => p);
 }
@@ -934,7 +935,13 @@ async function getFares(env, xml, type, offer) {
 			headers: { "Content-Type": "application/xml" }
 		})).text(), offer) };
 	} catch (error) {
-		if (!(error instanceof ApiError)) throw error;
+		if (!(error instanceof ApiError)) {
+			console.error("Ticket prices failed:", error instanceof Error ? error.name : typeof error);
+			return {
+				fares: /* @__PURE__ */ new Map(),
+				problem: "The ticket price service did not give a usable answer. The connections are not affected."
+			};
+		}
 		return {
 			fares: /* @__PURE__ */ new Map(),
 			problem: /no valid NOVA response|No pricable/i.test(error.message) ? void 0 : error.message
@@ -1181,7 +1188,7 @@ function createServer(env, { icons, cache } = {}) {
 	const server = new McpServer({
 		name: "swiss-transit",
 		title: "Swiss Public Transport",
-		version: "1.3.0",
+		version: "1.3.1",
 		icons
 	}, { instructions: "Live Swiss public transport data from opentransportdata.swiss, covering all operators (rail, bus, tram, boat). All times are Swiss local time. delay_min is live data; when it is absent there is no realtime information, which does not mean on time. If an \"interpreted\" place is marked uncertain, or has alternatives, check it is what the user meant before relying on the result." });
 	server.registerTool("find_stops", {
@@ -1189,7 +1196,7 @@ function createServer(env, { icons, cache } = {}) {
 		description: "Find public transport stops by name or near coordinates (nearest first, straight-line distance). Other tools accept names directly, so this is only needed to disambiguate, get IDs, or see what is nearby.",
 		annotations,
 		inputSchema: {
-			query: string().optional().describe("Name or part of it"),
+			query: string().max(200).optional().describe("Name or part of it"),
 			lat: number().min(-90).max(90).optional(),
 			lon: number().min(-180).max(180).optional(),
 			radius_m: number().int().min(50).max(5e3).default(800).describe("Search radius for coordinates"),
@@ -1197,7 +1204,7 @@ function createServer(env, { icons, cache } = {}) {
 				"stop",
 				"address",
 				"poi"
-			])).default(["stop"]).describe("Sights (poi) are found by name; near coordinates the data has hardly any."),
+			])).max(3).default(["stop"]).describe("Sights (poi) are found by name; near coordinates the data has hardly any."),
 			limit: number().int().min(1).max(20).default(6),
 			language
 		}
@@ -1215,10 +1222,10 @@ function createServer(env, { icons, cache } = {}) {
 		description: "Door-to-door or stop-to-stop connections with live delays, platforms, platform changes, expected occupancy where published, and disruptions on the route. Can also give ticket prices, and tell whether each leg is free with the GA travelcard.",
 		annotations,
 		inputSchema: {
-			from: string().describe(PLACE),
-			to: string().describe(PLACE),
-			via: string().optional().describe("One stop to travel through"),
-			time: string().optional().describe(TIME),
+			from: place.describe(PLACE),
+			to: place.describe(PLACE),
+			via: place.optional().describe("One stop to travel through"),
+			time,
 			arrive_by: boolean().default(false).describe("Treat time as latest arrival"),
 			results: number().int().min(1).max(8).default(4),
 			modes,
@@ -1238,7 +1245,7 @@ function createServer(env, { icons, cache } = {}) {
 			a.via ? resolvePlace(key, a.via, a.language, true) : void 0
 		]);
 		const at = parseTime(a.time);
-		const time = `<DepArrTime>${at}</DepArrTime>`;
+		const depArr = `<DepArrTime>${at}</DepArrTime>`;
 		const params = [
 			a.modes?.length ? `<ModeAndModeOfOperationFilter><Exclude>false</Exclude>${a.modes.map((m) => `<PtMode>${m}</PtMode>`).join("")}</ModeAndModeOfOperationFilter>` : "",
 			a.with_bike ? "<BikeTransport>true</BikeTransport>" : "",
@@ -1248,7 +1255,7 @@ function createServer(env, { icons, cache } = {}) {
 			a.fewest_transfers ? "<OptimisationMethod>minChanges</OptimisationMethod>" : "",
 			`<IncludeIntermediateStops>${a.intermediate_stops || !!a.fares}</IncludeIntermediateStops>`
 		].join("");
-		const delivery = await ojp(key, "Trip", `<Origin><PlaceRef>${from.xml}</PlaceRef>${a.arrive_by ? "" : time}</Origin><Destination><PlaceRef>${to.xml}</PlaceRef>${a.arrive_by ? time : ""}</Destination>` + (via ? `<Via><ViaPoint>${via.xml}</ViaPoint></Via>` : "") + `<Params>${params}</Params>`, a.language);
+		const delivery = await ojp(key, "Trip", `<Origin><PlaceRef>${from.xml}</PlaceRef>${a.arrive_by ? "" : depArr}</Origin><Destination><PlaceRef>${to.xml}</PlaceRef>${a.arrive_by ? depArr : ""}</Destination>` + (via ? `<Via><ViaPoint>${via.xml}</ViaPoint></Via>` : "") + `<Params>${params}</Params>`, a.language);
 		const { trips: found, disruptions, xml } = parseTrips(delivery, {
 			stops: a.intermediate_stops,
 			access: a.wheelchair_info,
@@ -1279,9 +1286,9 @@ function createServer(env, { icons, cache } = {}) {
 		description: "Live departure or arrival board for a stop: line, direction, platform, delay, cancellations.",
 		annotations,
 		inputSchema: {
-			stop: string().describe(PLACE),
+			stop: place.describe(PLACE),
 			type: _enum(["departure", "arrival"]).default("departure"),
-			time: string().optional().describe(TIME),
+			time,
 			limit: number().int().min(1).max(40).default(12),
 			modes,
 			onward_stops: boolean().default(false).describe("List the stops each service calls at next"),
@@ -1307,7 +1314,7 @@ function createServer(env, { icons, cache } = {}) {
 		description: "Follow one specific service: every stop with live times and platforms. Take journey_ref and operating_day from plan_trip or stop_board.",
 		annotations,
 		inputSchema: {
-			journey_ref: string(),
+			journey_ref: string().max(200),
 			operating_day: string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Default: today"),
 			language
 		}
@@ -1317,9 +1324,9 @@ function createServer(env, { icons, cache } = {}) {
 		description: "Current disruptions across the Swiss network (line closures, delays, replacement buses, lift faults). Filter by place, line or operator.",
 		annotations,
 		inputSchema: {
-			query: string().optional().describe("Words that must all appear in the notice, e.g. \"Olten\" or \"S3 Basel\". Place names work best in the local language."),
+			query: string().max(200).optional().describe("Words that must all appear in the notice, e.g. \"Olten\" or \"S3 Basel\". Place names work best in the local language."),
 			include_planned: boolean().default(false).describe("Also include planned engineering works (refreshed hourly)"),
-			time: string().optional().describe(TIME),
+			time,
 			limit: number().int().min(1).max(40).default(10),
 			language
 		}
@@ -1336,8 +1343,8 @@ function createServer(env, { icons, cache } = {}) {
 		annotations,
 		inputSchema: {
 			train_number: string().regex(/^\d{1,6}$/).describe("e.g. 975, not the line name IC6"),
-			operator: string().default("SBBP").describe("operator_ref from plan_trip or stop_board, e.g. \"ojp:78\"; or a code: SBBP = SBB, BLSP = BLS, SZU, THURBO, RhB, SOB, ZB, TPF, TRN, MBC, OeBB, VDBB = Deutsche Bahn in Switzerland"),
-			stop: string().optional().describe("Boarding station; gives sectors there")
+			operator: string().max(40).default("SBBP").describe("operator_ref from plan_trip or stop_board, e.g. \"ojp:78\"; or a code: SBBP = SBB, BLSP = BLS, SZU, THURBO, RhB, SOB, ZB, TPF, TRN, MBC, OeBB, VDBB = Deutsche Bahn in Switzerland"),
+			stop: place.optional().describe("Boarding station; gives sectors there")
 		}
 	}, (a) => answer(() => getFormation(env, {
 		operator: a.operator,
@@ -1347,7 +1354,7 @@ function createServer(env, { icons, cache } = {}) {
 	})));
 	return server;
 }
-var TIME, PLACE, language, modes, annotations, view;
+var TIME, PLACE, language, modes, place, time, annotations, view;
 function init_tools() {
 	return (init_tools = __esmMin((() => {
 		init_mcp();
@@ -1372,7 +1379,8 @@ function init_tools() {
 			"bus",
 			"tram",
 			"water"
-		])).optional().describe("Only use these modes.");
+		])).max(4).optional().describe("Only use these modes.");
+		place = string().max(200), time = string().max(40).optional().describe(TIME);
 		annotations = {
 			readOnlyHint: true,
 			openWorldHint: true

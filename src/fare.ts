@@ -59,7 +59,11 @@ async function getFares(env: Env, xml: string[], type: FareType, offer: Offer): 
     });
     return { fares: parseFares(await res.text(), offer) };
   } catch (error) {
-    if (!(error instanceof ApiError)) throw error;
+    if (!(error instanceof ApiError)) {
+      // For example a connection that breaks in the middle of the answer. The name is enough: a message could quote the request.
+      console.error('Ticket prices failed:', error instanceof Error ? error.name : typeof error);
+      return { fares: new Map(), problem: 'The ticket price service did not give a usable answer. The connections are not affected.' };
+    }
     // This is how the service says that it has no price for any of the trips.
     return { fares: new Map(), problem: /no valid NOVA response|No pricable/i.test(error.message) ? undefined : error.message };
   }

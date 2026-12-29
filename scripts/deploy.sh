@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 REGION=${REGION:-europe-west1}
 SERVICE=swiss-transit-mcp
 SA="$SERVICE@$PROJECT.iam.gserviceaccount.com"
+BUILDER="$SERVICE-build@$PROJECT.iam.gserviceaccount.com"
 export CLOUDSDK_CORE_PROJECT=$PROJECT CLOUDSDK_CORE_DISABLE_PROMPTS=1
 
 value() { sed -n "s/^$1=//p" .dev.vars | tail -1 | tr -d "[:space:]\"'"; }
@@ -26,6 +27,18 @@ for try in 1 2 3 4 5; do # a new service account takes a few seconds to become v
     --role=roles/datastore.user --condition=None >/dev/null && break
   [ $try = 5 ] && exit 1; sleep 4
 done
+
+echo "== Build account"
+# Without this, builds run as the project's default account, which can often change everything in the project.
+NEW_BUILDER=""
+gcloud iam service-accounts describe "$BUILDER" >/dev/null 2>&1 || NEW_BUILDER=1
+[ -z "$NEW_BUILDER" ] || gcloud iam service-accounts create "$SERVICE-build" --display-name="Swiss transit MCP (builds only)"
+for try in 1 2 3 4 5; do
+  gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$BUILDER" \
+    --role=roles/run.builder --condition=None >/dev/null && break
+  [ $try = 5 ] && exit 1; sleep 4
+done
+[ -z "$NEW_BUILDER" ] || { echo "Waiting for the new account's permissions to spread"; sleep 90; }
 
 echo "== Secrets"
 sync_secret() { # name id value
@@ -49,6 +62,7 @@ NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 URL="https://$SERVICE-$NUMBER.$REGION.run.app"
 # Public at the network level because Claude calls it from outside; the app itself requires sign-in.
 gcloud run deploy "$SERVICE" --source=. --region="$REGION" --service-account="$SA" --allow-unauthenticated \
+  --build-service-account="projects/$PROJECT/serviceAccounts/$BUILDER" \
   --set-env-vars="PUBLIC_URL=$URL" --set-secrets="${SECRETS#,}" \
   --min-instances=0 --max-instances=1 --memory=1Gi --cpu=1 --concurrency=20 --timeout=60 --cpu-boost
 # Housekeeping only: the server checks expiry itself, so a failure here must not fail the deploy.

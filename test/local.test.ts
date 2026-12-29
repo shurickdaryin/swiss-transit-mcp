@@ -15,6 +15,11 @@ it('the plugin server starts without keys and says what is missing', async () =>
   expect(result.content[0].text).toMatch(/No API key is configured/);
   const wrong: any = await client.callTool({ name: 'find_stops', arguments: { query: 'Bern', limit: 99 } });
   expect(wrong.content[0].text).toMatch(/limit/); // validation messages survive the trimmed build
+  for (const [name, args] of [['find_stops', { query: 'x'.repeat(201) }], ['find_stops', { query: 'Bern', types: ['stop', 'stop', 'stop', 'stop'] }], ['plan_trip', { from: ' '.repeat(5000), to: 'Bern' }], ['stop_board', { stop: 'Bern', time: 'T'.repeat(50) }]] as const) {
+    const refused: any = await client.callTool({ name, arguments: args });
+    expect(refused.isError, name).toBe(true);
+    expect(refused.content[0].text).toMatch(/too big|at most|<=/i);
+  }
   await client.close();
 });
 

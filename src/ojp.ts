@@ -155,11 +155,12 @@ export async function findPlaces(
   // Ask for many, so the nearest railway station is among them.
   const wanted = near ? 100 : 40; // enough to find the important ones among many of the same name
   // With several types the API favours stops and may drop every sight, so ask for each type on its own.
-  if (q.separate && (q.types?.length ?? 0) > 1) {
-    const lists = await Promise.all(q.types!.map((t) => findPlaces(key, { ...q, types: [t] }, lang)));
+  const kinds = [...new Set(q.types)]; // one request each, so no repeats
+  if (q.separate && kinds.length > 1) {
+    const lists = await Promise.all(kinds.map((t) => findPlaces(key, { ...q, types: [t] }, lang)));
     return near ? nearest(lists.flat(), q.lat!, q.lon!, q.limit ?? 5, radius) : interleave(lists).slice(0, q.limit ?? 5);
   }
-  const types = (q.types?.length ? q.types : ['stop']).map((t) => `<Type>${t}</Type>`).join('');
+  const types = (kinds.length ? kinds : ['stop']).map((t) => `<Type>${t}</Type>`).join('');
   const places = parsePlaces(await ojp(key, 'LocationInformation',
     `<InitialInput>${input}</InitialInput><Restrictions>${types}<NumberOfResults>${wanted}</NumberOfResults><IncludePtModes>true</IncludePtModes></Restrictions>`, lang));
   const sorted = near ? nearest(places, q.lat!, q.lon!, q.limit ?? 5, radius) : rankByImportance(places, q.query!).slice(0, q.limit ?? 5);

@@ -117,6 +117,9 @@ it('only lets Claude and ChatGPT connect', () => {
   expect(isAllowedRedirect('https://chatgpt.com/g/some-gpt')).toBe(false);
   expect(isAllowedRedirect('https://chatgpt.com.evil.example/connector/oauth/x')).toBe(false);
   expect(isAllowedRedirect('https://claude.ai/api/mcp/auth_callback')).toBe(true);
+  expect(isAllowedRedirect('https://claude.com/api/mcp/auth_callback')).toBe(true);
+  expect(isAllowedRedirect('https://claude.ai/other')).toBe(false);
+  expect(isAllowedRedirect('https://claude.ai/api/mcp/auth_callback?next=x')).toBe(false);
   expect(isAllowedRedirect('http://localhost:3118/callback')).toBe(true);
   expect(isAllowedRedirect('https://claude.ai.evil.example/cb')).toBe(false);
   expect(isAllowedRedirect('http://claude.ai/cb')).toBe(false);

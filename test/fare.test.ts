@@ -59,6 +59,15 @@ it('keeps the trips when the price service refuses the key', async () => {
   expect(fare_info.problem).toMatch(/OJPFare.*subscribed/);
 });
 
+it('keeps the trips when the price answer breaks off half way', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.stubGlobal('fetch', async () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('<OJP>')); c.error(new TypeError('terminated')); } })));
+  const { trips, fare_info } = await addFares(env, [{ legs: [leg('rail')] }], [trip('T1')], 'full');
+  expect(trips).toEqual([{ legs: [leg('rail')] }]);
+  expect(fare_info.problem).toMatch(/usable answer/);
+  vi.restoreAllMocks();
+});
+
 it('shows supersaver prices next to the normal ones, only for classes and trains that have them', async () => {
   const normal = product('firstClass', '96.00') + product('secondClass ', '56.00');
   offers(reply(result('T1', normal) + result('T2', normal)),

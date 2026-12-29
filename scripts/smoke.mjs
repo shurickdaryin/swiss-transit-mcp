@@ -1,5 +1,5 @@
 // End-to-end check: registers a client, signs in with the passphrase, calls the MCP endpoint.
-// Usage: OWNER_PASSWORD=... node scripts/smoke.mjs https://<worker-url>
+// Usage: node --env-file=.dev.vars scripts/smoke.mjs https://<service-url>
 import { createHash, randomBytes } from 'node:crypto';
 const base = process.argv[2] ?? 'http://localhost:8791';
 const password = process.env.OWNER_PASSWORD;
